@@ -60,6 +60,7 @@ export type Comment = {
   id: string;
   eventId: string;
   userId: string;
+  parentId: string | null;
   username: string;
   displayName: string;
   avatarKey: string | null;
@@ -149,6 +150,7 @@ export type UpdateEventInput = {
 
 export type CreateCommentInput = {
   body: string;
+  parentId?: string | null;
 };
 
 export type AdminUserQuery = {

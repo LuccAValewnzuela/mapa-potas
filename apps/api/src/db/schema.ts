@@ -91,8 +91,18 @@ export const comments = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references((): AnyPgColumn => comments.id, {
+      onDelete: "cascade",
+    }),
     body: text("body").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("comments_event_id_created_at_idx").on(table.eventId, table.createdAt)],
+  (table) => [
+    index("comments_event_id_created_at_idx").on(table.eventId, table.createdAt),
+    index("comments_event_id_parent_id_created_at_idx").on(
+      table.eventId,
+      table.parentId,
+      table.createdAt,
+    ),
+  ],
 );

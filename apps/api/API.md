@@ -191,7 +191,7 @@ Returns `Event[]`.
 GET /events/:id
 ```
 
-Returns `EventDetail`: the event, its comments from active authors, photo IDs, and photo metadata. Inactive-author events are visible only to active admins.
+Returns `EventDetail`: the event, its comments from active authors, photo IDs, and photo metadata. A comment's `parentId` identifies a one-level reply. Inactive-author events are visible only to active admins.
 
 ### Create event
 
@@ -286,11 +286,15 @@ Requires an active user.
 
 ```json
 {
-  "body": "Comment text"
+  "body": "Comment text",
+  "parentId": "optional-parent-comment-uuid"
 }
 ```
 
-`body` must contain 1-1000 characters after trimming. Returns `201` with `Comment`.
+- `body` must contain 1-1000 characters after trimming.
+- `parentId` is optional and may be `null`. When present, it must be the id of a top-level comment on the same event; replies to replies are not supported.
+
+Returns `404` with code `parent_comment_not_found` if the parent does not exist on this event, and `400` with code `invalid_parent_comment` if the parent is itself a reply. Otherwise returns `201` with `Comment`.
 
 ### Delete comment
 
@@ -298,7 +302,7 @@ Requires an active user.
 DELETE /comments/:id
 ```
 
-Requires an active user. Allowed for the comment author or an active admin. Returns `204`.
+Requires an active admin. Deleting a top-level comment also deletes its replies through a cascading foreign key. Returns `204`.
 
 ## Photos
 
@@ -499,6 +503,7 @@ Event & {
   id: string;
   eventId: string;
   userId: string;
+  parentId: string | null;
   username: string;
   displayName: string;
   avatarKey: string | null;

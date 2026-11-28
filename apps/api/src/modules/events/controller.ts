@@ -57,11 +57,16 @@ export class EventsController {
   static async createComment(c: Context<AuthEnv>) {
     const eventId = eventIdSchema.parse(c.req.param("id"));
     const dto = createCommentSchema.parse(await c.req.json());
-    const comment = await EventsService.createComment({
-      eventId,
-      userId: currentUser(c).id,
-      body: dto.body,
-    });
+    const actor = currentUser(c);
+    const comment = await EventsService.createComment(
+      {
+        eventId,
+        userId: actor.id,
+        parentId: dto.parentId ?? null,
+        body: dto.body,
+      },
+      actor,
+    );
 
     return c.json(EventsController.toCommentDto(comment), 201);
   }
@@ -103,6 +108,7 @@ export class EventsController {
       id: comment.id,
       eventId: comment.eventId,
       userId: comment.userId,
+      parentId: comment.parentId,
       username: comment.username,
       displayName: comment.displayName,
       avatarKey: comment.avatarKey,

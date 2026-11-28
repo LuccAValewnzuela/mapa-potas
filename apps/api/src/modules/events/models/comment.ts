@@ -2,6 +2,7 @@ export type Comment = {
   id: string;
   eventId: string;
   userId: string;
+  parentId: string | null;
   username: string;
   displayName: string;
   avatarKey: string | null;

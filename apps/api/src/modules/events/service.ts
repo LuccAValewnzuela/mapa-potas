@@ -91,8 +91,22 @@ export class EventsService {
     }
   }
 
-  static async createComment(commentData: CreateCommentInput) {
-    await EventsService.getEventById(commentData.eventId);
+  static async createComment(commentData: CreateCommentInput, actor: SessionUser) {
+    await EventsService.getEventForActor(commentData.eventId, actor);
+
+    if (commentData.parentId) {
+      const parent = await EventsRepository.getCommentById(commentData.parentId);
+      if (!parent || parent.eventId !== commentData.eventId) {
+        throw new AppError(404, "parent_comment_not_found", "Parent comment not found");
+      }
+      if (parent.parentId !== null) {
+        throw new AppError(
+          400,
+          "invalid_parent_comment",
+          "Replies can only be added to top-level comments",
+        );
+      }
+    }
 
     const result = await EventsRepository.createComment(commentData);
     if (!result) throw new AppError(500, "internal_error", "Could not create comment");
@@ -107,8 +121,8 @@ export class EventsService {
     const comment = await EventsRepository.getCommentById(commentId);
     if (!comment) throw new AppError(404, "comment_not_found", "Comment not found");
 
-    if (comment.userId !== actor.id && actor.role !== "admin") {
-      throw new AppError(403, "forbidden", "You can not delete this comment");
+    if (!isActiveAdmin(actor)) {
+      throw new AppError(403, "forbidden", "Admin only");
     }
 
     const deleted = await EventsRepository.deleteComment(commentId);

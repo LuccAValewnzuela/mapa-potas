@@ -18,5 +18,6 @@ export type UpdateEventInput = {
 export type CreateCommentInput = {
   eventId: string;
   userId: string;
+  parentId: string | null;
   body: string;
 };

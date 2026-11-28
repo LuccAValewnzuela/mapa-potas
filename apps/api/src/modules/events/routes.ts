@@ -1,5 +1,10 @@
 import { Hono } from "hono";
-import { type AuthEnv, optionalUser, requireActiveUser } from "../../middleware/auth";
+import {
+  type AuthEnv,
+  optionalUser,
+  requireActiveUser,
+  requireAdmin,
+} from "../../middleware/auth";
 import { EventsController } from "./controller";
 
 export const eventsRoutes = new Hono<AuthEnv>();
@@ -13,4 +18,4 @@ eventsRoutes.delete("/:id", requireActiveUser, EventsController.deleteEvent);
 
 export const commentsRoutes = new Hono<AuthEnv>();
 
-commentsRoutes.delete("/:id", requireActiveUser, EventsController.deleteComment);
+commentsRoutes.delete("/:id", requireAdmin, EventsController.deleteComment);

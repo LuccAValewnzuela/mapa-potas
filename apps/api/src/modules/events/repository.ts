@@ -8,6 +8,7 @@ const commentColumns = {
   id: comments.id,
   eventId: comments.eventId,
   userId: comments.userId,
+  parentId: comments.parentId,
   username: users.username,
   displayName: users.displayName,
   avatarKey: users.avatarKey,

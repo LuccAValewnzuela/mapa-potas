@@ -22,6 +22,7 @@ import {
 import { useState, type ChangeEvent } from "react";
 import { Button, buttonVariants } from "../ui/button";
 import { UserAvatar } from "../user-avatar";
+import { CommentSection } from "./comment-section";
 import { PanelShell } from "./panel-shell";
 
 type EventPanelProps = {
@@ -209,12 +210,14 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                     </div>
                 </section>
 
-                <section>
-                    <h3 className="text-sm font-semibold">Comments</h3>
-                    <div className="mt-2 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                        Comments coming soon
-                    </div>
-                </section>
+                <CommentSection
+                    eventId={event.id}
+                    comments={detailQuery.data?.comments ?? []}
+                    isLoading={detailQuery.isPending}
+                    isError={detailQuery.isError}
+                    error={detailQuery.error}
+                    onRetry={() => void detailQuery.refetch()}
+                />
             </div>
         </PanelShell>
     );

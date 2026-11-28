@@ -36,8 +36,8 @@ GET    /events/:id           event + comments + photo ids + photos (admin can re
 POST   /events               requireActive, admin may pass another userId
 PATCH  /events/:id           requireActive, owner
 DELETE /events/:id           requireActive, owner
-POST   /events/:id/comments  requireActive
-DELETE /comments/:id         requireActive, author
+POST   /events/:id/comments  requireActive, optional parentId for one-level replies
+DELETE /comments/:id         requireAdmin, cascades replies
 
 POST   /events/:id/photos/upload-url requireActive, own event or admin
 POST   /events/:id/photos/complete   requireActive, own event or admin
