@@ -11,12 +11,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAdminUsers } from "@/hooks/use-admin-users";
 import { useMe } from "@/hooks/use-auth";
 import { useCreateEvent } from "@/hooks/use-create-event";
 import { isApiError, placesApi, type Place } from "@/lib/api";
 import type { MapPoint } from "@/lib/map-config";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -24,14 +25,13 @@ import { z } from "zod";
 type CreatePotaDialogProps = {
     onClose: () => void;
     onCreated: () => void;
-    authorId?: string;
-    authorLabel?: string;
 } & (
     | { kind: "place"; place: Place }
     | { kind: "point"; point: MapPoint }
 );
 
 type CreatePotaValues = {
+    userId: string;
     occurredAt: string;
     note: string;
     placeName: string;
@@ -42,8 +42,9 @@ function toDateTimeLocal(date: Date) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function defaultValues(): CreatePotaValues {
+function defaultValues(userId = ""): CreatePotaValues {
     return {
+        userId,
         occurredAt: toDateTimeLocal(new Date()),
         note: "",
         placeName: "",
@@ -59,12 +60,32 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
 
     const me = useMe();
     const user = me.data ?? null;
+    const isAdmin = Boolean(user && user.status === "active" && user.role === "admin");
+    const usersQuery = useAdminUsers({}, { enabled: isAdmin });
+    const fetchedUserOptions = (usersQuery.data ?? []).filter(
+        (candidate) => candidate.status === "pending" || candidate.status === "active",
+    );
+    const userOptions =
+        fetchedUserOptions.length > 0
+            ? fetchedUserOptions
+            : user
+              ? [
+                    {
+                      id: user.id,
+                      username: user.username,
+                      displayName: user.displayName,
+                      status: user.status,
+                    },
+                  ]
+              : [];
     const createEvent = useCreateEvent();
     const { openLoginDialog } = useLoginDialog();
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const initialValues = useMemo(() => defaultValues(user?.id ?? ""), [user?.id]);
     const form = useForm<CreatePotaValues>({
         resolver: zodResolver(
             z.object({
+                userId: z.uuid("Select a user"),
                 occurredAt: z.string().min(1, "Pick a date and time"),
                 note: z.string().trim().max(500, "Note must be 500 characters or less"),
                 placeName:
@@ -77,20 +98,18 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                         : z.string(),
             }),
         ),
-        defaultValues: defaultValues(),
+        values: initialValues,
     });
     const errors = form.formState.errors;
 
     function close() {
-        form.reset(defaultValues());
+        form.reset(initialValues);
         setSubmitError(null);
         createEvent.reset();
         onClose();
     }
 
     async function onSubmit(values: CreatePotaValues) {
-        const eventAuthorId = props.authorId ?? user?.id;
-        if (!eventAuthorId) return;
         setSubmitError(null);
 
         try {
@@ -106,7 +125,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
             }
 
             await createEvent.mutateAsync({
-                userId: eventAuthorId,
+                userId: values.userId,
                 placeId,
                 latitude: coords.lat,
                 longitude: coords.lng,
@@ -115,7 +134,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
             });
 
             toast.success("Pota created");
-            form.reset(defaultValues());
+            form.reset(initialValues);
             onCreated();
         } catch (error) {
             setSubmitError(isApiError(error) ? error.message : "Could not create the pota");
@@ -135,16 +154,15 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                 <DialogHeader>
                     <DialogTitle>New pota</DialogTitle>
                     <DialogDescription>
-                        {props.authorLabel ? `For ${props.authorLabel}. ` : ""}
                         {props.kind === "place"
                             ? `At ${props.place.name}`
                             : `Creates a new place at ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`}
                     </DialogDescription>
                 </DialogHeader>
 
-                {!props.authorId && me.isPending ? (
+                {me.isPending ? (
                     <p className="text-sm text-muted-foreground">Checking your session...</p>
-                ) : !props.authorId && !user ? (
+                ) : !user ? (
                     <div className="flex flex-col gap-3">
                         <p className="text-sm text-muted-foreground">
                             You need to be logged in to create a pota.
@@ -155,6 +173,45 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                     </div>
                 ) : (
                     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+                        {isAdmin ? (
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="pota-user">User</Label>
+                                <select
+                                    id="pota-user"
+                                    aria-invalid={Boolean(errors.userId)}
+                                    disabled={isSubmitting || usersQuery.isPending}
+                                    className="h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+                                    {...form.register("userId")}
+                                >
+                                    {usersQuery.isPending ? (
+                                        <option value="">Loading users...</option>
+                                    ) : userOptions.length === 0 ? (
+                                        <option value="">No users available</option>
+                                    ) : null}
+                                    {userOptions.map((candidate) => (
+                                        <option key={candidate.id} value={candidate.id}>
+                                            {candidate.displayName} (@{candidate.username}) —{" "}
+                                            {candidate.status}
+                                        </option>
+                                    ))}
+                                </select>
+                                {usersQuery.isError ? (
+                                    <p className="text-xs text-destructive">
+                                        {isApiError(usersQuery.error)
+                                            ? usersQuery.error.message
+                                            : "Could not load users"}
+                                    </p>
+                                ) : null}
+                                {errors.userId ? (
+                                    <p className="text-xs text-destructive">
+                                        {errors.userId.message}
+                                    </p>
+                                ) : null}
+                            </div>
+                        ) : (
+                            <input type="hidden" {...form.register("userId")} />
+                        )}
+
                         {props.kind === "point" ? (
                             <div className="flex flex-col gap-2">
                                 <Label htmlFor="pota-place-name">Place name</Label>

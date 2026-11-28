@@ -3,10 +3,14 @@ import { queryClient } from "@/lib/query-client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-export function useAdminUsers(query: AdminUserQuery = {}) {
+export function useAdminUsers(
+  query: AdminUserQuery = {},
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: queryKeys.admin.users(query),
     queryFn: () => usersApi.adminList(query),
+    enabled: options.enabled,
   });
 }
 
