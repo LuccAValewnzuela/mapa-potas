@@ -1,4 +1,4 @@
-import { AppError } from "../../lib/errors";
+import { AppError, isUniqueViolation } from "../../lib/errors";
 import type { User } from "./models/user";
 import type { UserQuery } from "./models/user-query";
 import { UsersRepository } from "./repository";
@@ -15,6 +15,17 @@ export class UsersService {
     });
     if (!user) throw new AppError(404, "user_not_found", "User not found");
     return user;
+  }
+
+  static async createPlaceholder(input: { username: string; createdBy: string }) {
+    try {
+      return await UsersRepository.insertPlaceholder(input);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new AppError(409, "username_taken", "Username already taken");
+      }
+      throw error;
+    }
   }
 
   static async approve(id: string, reviewerId: string) {

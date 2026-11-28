@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import type { AuthEnv } from "../../middleware/auth";
 import type { AuthUserDto } from "./dto/auth-user.dto";
+import { linkSchema } from "./dto/link.dto";
 import { loginSchema } from "./dto/login.dto";
 import { registerSchema } from "./dto/register.dto";
 import type { Session } from "./models/session";
@@ -14,10 +15,23 @@ export class AuthController {
     const result = await AuthService.register({
       username: dto.username,
       password: dto.password,
-      displayName: dto.displayName,
     });
     AuthController.setSessionCookie(c, result.session);
     return c.json(AuthController.toDto(result.user), 201);
+  }
+
+  static async linkableUsers(c: Context<AuthEnv>) {
+    return c.json(await AuthService.linkableUsers(c.get("user").id));
+  }
+
+  static async link(c: Context<AuthEnv>) {
+    const dto = linkSchema.parse(await c.req.json());
+    const result = await AuthService.link({
+      userId: c.get("user").id,
+      placeholderUserId: dto.placeholderUserId,
+    });
+    AuthController.setSessionCookie(c, result.session);
+    return c.json(AuthController.toDto(result.user));
   }
 
   static async login(c: Context<AuthEnv>) {
@@ -51,6 +65,7 @@ export class AuthController {
     status: AuthUserDto["status"];
     role: AuthUserDto["role"];
     createdAt: Date;
+    needsLink: boolean;
   }): AuthUserDto {
     return {
       id: user.id,
@@ -59,6 +74,7 @@ export class AuthController {
       status: user.status,
       role: user.role,
       createdAt: user.createdAt,
+      needsLink: user.needsLink,
     };
   }
 

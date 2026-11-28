@@ -3,6 +3,7 @@ import type { AdminUserQuery, EventQuery } from "./types";
 export const queryKeys = {
   auth: {
     me: ["auth", "me"] as const,
+    linkable: ["auth", "linkable-users"] as const,
   },
   users: {
     all: ["users"] as const,
@@ -27,6 +28,7 @@ export const queryKeys = {
     user: (username: string) => ["stats", "user", username] as const,
   },
   admin: {
+    all: ["admin", "users"] as const,
     users: (query: AdminUserQuery) => ["admin", "users", query] as const,
   },
 };

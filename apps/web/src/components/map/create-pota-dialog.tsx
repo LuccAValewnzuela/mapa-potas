@@ -24,6 +24,8 @@ import { z } from "zod";
 type CreatePotaDialogProps = {
     onClose: () => void;
     onCreated: () => void;
+    authorId?: string;
+    authorLabel?: string;
 } & (
     | { kind: "place"; place: Place }
     | { kind: "point"; point: MapPoint }
@@ -87,7 +89,8 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
     }
 
     async function onSubmit(values: CreatePotaValues) {
-        if (!user) return;
+        const eventAuthorId = props.authorId ?? user?.id;
+        if (!eventAuthorId) return;
         setSubmitError(null);
 
         try {
@@ -103,7 +106,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
             }
 
             await createEvent.mutateAsync({
-                userId: user.id,
+                userId: eventAuthorId,
                 placeId,
                 latitude: coords.lat,
                 longitude: coords.lng,
@@ -132,15 +135,16 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                 <DialogHeader>
                     <DialogTitle>New pota</DialogTitle>
                     <DialogDescription>
+                        {props.authorLabel ? `For ${props.authorLabel}. ` : ""}
                         {props.kind === "place"
                             ? `At ${props.place.name}`
                             : `Creates a new place at ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`}
                     </DialogDescription>
                 </DialogHeader>
 
-                {me.isPending ? (
+                {!props.authorId && me.isPending ? (
                     <p className="text-sm text-muted-foreground">Checking your session...</p>
-                ) : !user ? (
+                ) : !props.authorId && !user ? (
                     <div className="flex flex-col gap-3">
                         <p className="text-sm text-muted-foreground">
                             You need to be logged in to create a pota.

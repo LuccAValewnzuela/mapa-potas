@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import type { AuthEnv } from "../../middleware/auth";
+import { createUserSchema } from "./dto/create-user.dto";
 import { userIdSchema } from "./dto/user-id.dto";
 import { userQuerySchema } from "./dto/user-query.dto";
 import type { UserDto } from "./dto/user.dto";
@@ -7,6 +8,15 @@ import type { User } from "./models/user";
 import { UsersService } from "./service";
 
 export class UsersController {
+  static async create(c: Context<AuthEnv>) {
+    const dto = createUserSchema.parse(await c.req.json());
+    const user = await UsersService.createPlaceholder({
+      username: dto.username,
+      createdBy: c.get("user").id,
+    });
+    return c.json(UsersController.toDto(user), 201);
+  }
+
   static async getUsers(c: Context) {
     const users = await UsersService.getUsers({ status: "active" });
     return c.json(users.map(UsersController.toDto));
@@ -42,11 +52,14 @@ export class UsersController {
       username: user.username,
       displayName: user.displayName,
       avatarKey: user.avatarKey,
+      isPlaceholder: user.isPlaceholder,
       status: user.status,
       role: user.role,
       createdAt: user.createdAt,
+      claimedAt: user.claimedAt,
       reviewedAt: user.reviewedAt,
       reviewedBy: user.reviewedBy,
+      createdBy: user.createdBy,
     };
   }
 }

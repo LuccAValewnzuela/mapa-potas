@@ -29,6 +29,7 @@ async function sessionUser(c: Context): Promise<SessionUser> {
     status: row.status,
     role: row.role,
     createdAt: row.createdAt,
+    needsLink: row.status === "pending",
   };
 }
 

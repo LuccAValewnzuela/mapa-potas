@@ -6,10 +6,13 @@ import type {
   Comment,
   CreateCommentInput,
   CreateEventInput,
+  CreatePlaceholderInput,
   CreatePlaceInput,
   Event,
   EventDetail,
   EventQuery,
+  LinkInput,
+  LinkableUser,
   LoginInput,
   Photo,
   PhotoUploadUrl,
@@ -24,10 +27,13 @@ export const authApi = {
   me: () => api.get<AuthUser>("/auth/me"),
   login: (input: LoginInput) => api.post<AuthUser>("/auth/login", input),
   register: (input: RegisterInput) => api.post<AuthUser>("/auth/register", input),
+  linkableUsers: () => api.get<LinkableUser[]>("/auth/linkable-users"),
+  link: (input: LinkInput) => api.post<AuthUser>("/auth/link", input),
   logout: () => api.post<void>("/auth/logout"),
 };
 
 export const usersApi = {
+  createPlaceholder: (input: CreatePlaceholderInput) => api.post<User>("/admin/users", input),
   list: () => api.get<User[]>("/users"),
   getByUsername: (username: string) =>
     api.get<User>(`/users/${encodeURIComponent(username)}`),

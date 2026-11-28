@@ -9,6 +9,13 @@ export type AuthUser = {
   status: UserStatus;
   role: UserRole;
   createdAt: string;
+  needsLink: boolean;
+};
+
+export type LinkableUser = {
+  id: string;
+  username: string;
+  createdAt: string;
 };
 
 export type User = {
@@ -16,11 +23,14 @@ export type User = {
   username: string;
   displayName: string;
   avatarKey: string | null;
+  isPlaceholder: boolean;
   status: UserStatus;
   role: UserRole;
   createdAt: string;
+  claimedAt: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;
+  createdBy: string | null;
 };
 
 export type Place = {
@@ -97,7 +107,14 @@ export type LoginInput = {
 export type RegisterInput = {
   username: string;
   password: string;
-  displayName: string;
+};
+
+export type LinkInput = {
+  placeholderUserId: string;
+};
+
+export type CreatePlaceholderInput = {
+  username: string;
 };
 
 export type EventQuery = {
@@ -135,4 +152,5 @@ export type CreateCommentInput = {
 export type AdminUserQuery = {
   status?: UserStatus;
   role?: UserRole;
+  placeholder?: boolean;
 };

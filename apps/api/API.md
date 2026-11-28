@@ -41,6 +41,8 @@ User statuses:
 - `active`: can perform mutations.
 - `rejected`: can log in and read data, but cannot perform mutations.
 
+Registration creates a temporary `pending` user (`needsLink: true`). The registrant must link to a placeholder created by an admin before using the app. Placeholders have no password and cannot log in until linked. Linking is mandatory and irreversible.
+
 Admin endpoints require an `active` user with role `admin`.
 
 ### Register
@@ -51,17 +53,39 @@ POST /auth/register
 
 ```json
 {
-  "username": "ana",
-  "password": "password123",
-  "displayName": "Ana"
+  "username": "ana_g",
+  "password": "password123"
 }
 ```
 
-- `username`: 3-20 characters, `a-z`, `0-9`, `_`; normalized to lowercase.
-- `password`: 8-128 characters.
-- `displayName`: 1-40 characters.
+- `username`: the registrant's nick, 3-20 characters, `a-z`, `0-9`, `_`; normalized to lowercase. It becomes the final user's `displayName` after linking.
+- `password`: 8-128 characters. It becomes the final user's password after linking.
 
-Returns `201` with `AuthUser`, sets the session cookie, and creates a `pending` user.
+Returns `201` with `AuthUser` (`needsLink: true`), sets the session cookie, and creates a temporary `pending` user. Continue with the linking endpoints below.
+
+### List linkable users
+
+```http
+GET /auth/linkable-users
+```
+
+Requires a temporary registered session. Returns `200` with unclaimed placeholders as `{ id, username, createdAt }[]`, sorted by username.
+
+### Link a pending user
+
+```http
+POST /auth/link
+```
+
+```json
+{
+  "placeholderUserId": "d1f0c6d2-0d4e-4f6a-9b12-8f0e0b6f2a11"
+}
+```
+
+Requires a temporary registered session. The linked user keeps the placeholder's `username` and id, takes the registrant's nick as `displayName` and password hash, and becomes `active`. Pre-existing events on that id become visible immediately. The temporary user and its sessions are deleted, a new session cookie is issued, and `200` with `AuthUser` is returned.
+
+Returns `403` with code `link_not_allowed` if the session is not a temporary registration, and `409` with code `placeholder_unavailable` if the placeholder was already claimed. Linking cannot be undone.
 
 ### Login
 
@@ -112,13 +136,27 @@ GET /users/:username
 
 Returns an active `User`. Inactive users return `404`.
 
+### Admin: create pending user
+
+```http
+POST /admin/users
+```
+
+```json
+{
+  "username": "ana"
+}
+```
+
+Requires an active admin. Creates an unclaimed placeholder with `displayName` equal to `username`, no password, `status: "pending"`, and `created_by` set to the admin. Returns `201` with `User`.
+
 ### Admin: list users
 
 ```http
-GET /admin/users?status=pending&role=member
+GET /admin/users?status=pending&placeholder=true
 ```
 
-Requires an active admin. Both filters are optional. Returns `User[]`.
+Requires an active admin. `status`, `role`, and `placeholder` filters are optional. Returns `User[]`.
 
 ### Admin: approve or reject
 
@@ -164,6 +202,7 @@ Requires an active user.
 
 ```json
 {
+  "userId": "d1f0c6d2-0d4e-4f6a-9b12-8f0e0b6f2a11",
   "latitude": -34.6037,
   "longitude": -58.3816,
   "occurredAt": "2026-11-13T10:00:00Z",
@@ -172,6 +211,7 @@ Requires an active user.
 }
 ```
 
+- `userId`: required UUID of the event author. Members may only use their own id; active admins may create events for any user, including unlinked placeholders.
 - `latitude`: -90 to 90.
 - `longitude`: -180 to 180.
 - `occurredAt`: ISO date-time with an explicit offset.
@@ -345,6 +385,7 @@ Returns `200`:
   status: "pending" | "active" | "rejected";
   role: "member" | "admin";
   createdAt: string;
+  needsLink: boolean;
 }
 ```
 
@@ -356,11 +397,14 @@ Returns `200`:
   username: string;
   displayName: string;
   avatarKey: string | null;
+  isPlaceholder: boolean;
   status: "pending" | "active" | "rejected";
   role: "member" | "admin";
   createdAt: string;
+  claimedAt: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;
+  createdBy: string | null;
 }
 ```
 

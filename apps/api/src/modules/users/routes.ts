@@ -10,6 +10,7 @@ userRoutes.get("/:username", UsersController.getByUsername);
 export const adminUserRoutes = new Hono<AuthEnv>();
 
 adminUserRoutes.use(requireAdmin);
+adminUserRoutes.post("/", UsersController.create);
 adminUserRoutes.get("/", UsersController.getAdminUsers);
 adminUserRoutes.post("/:id/approve", UsersController.approve);
 adminUserRoutes.post("/:id/reject", UsersController.reject);

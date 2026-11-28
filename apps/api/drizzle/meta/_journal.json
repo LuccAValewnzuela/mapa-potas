@@ -29,6 +29,13 @@
       "when": 1794727054359,
       "tag": "0003_brainy_emma_frost",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795884911158,
+      "tag": "0004_chubby_black_knight",
+      "breakpoints": true
     }
   ]
 }

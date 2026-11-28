@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import "../lib/env";
 import { hashPassword } from "../lib/password";
-import { registerSchema } from "../modules/auth/dto/register.dto";
+import { adminCredentialsSchema } from "../modules/auth/dto/register.dto";
 import { db } from "./index";
 import { users } from "./schema";
 
@@ -12,7 +12,7 @@ function requireEnv(name: string) {
 }
 
 async function main() {
-  const input = registerSchema.parse({
+  const input = adminCredentialsSchema.parse({
     username: requireEnv("ADMIN_USERNAME"),
     password: requireEnv("ADMIN_PASSWORD"),
     displayName: process.env.ADMIN_DISPLAY_NAME?.trim() || "Admin",

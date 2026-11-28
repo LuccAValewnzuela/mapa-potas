@@ -1,5 +1,6 @@
 import { useMe, useLogout } from "@/hooks/use-auth";
 import { UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useLoginDialog } from "../auth/login-dialog-context";
 import { UserAvatar } from "../user-avatar";
 import { Button } from "../ui/button";
@@ -18,6 +19,7 @@ const APP_TITLE = "Mapa potas - Komarov";
 export function AppHeader() {
     const me = useMe();
     const logout = useLogout();
+    const navigate = useNavigate();
     const { openLoginDialog } = useLoginDialog();
     const user = me.data ?? null;
 
@@ -50,6 +52,18 @@ export function AppHeader() {
                             </span>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => navigate("/")}>Map</DropdownMenuItem>
+                        {user.needsLink ? (
+                            <DropdownMenuItem onSelect={() => navigate("/link")}>
+                                Complete setup
+                            </DropdownMenuItem>
+                        ) : null}
+                        {user.role === "admin" && user.status === "active" ? (
+                            <DropdownMenuItem onSelect={() => navigate("/admin")}>
+                                Admin
+                            </DropdownMenuItem>
+                        ) : null}
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem
                             disabled={logout.isPending}
                             onSelect={() => logout.mutate()}
@@ -59,16 +73,27 @@ export function AppHeader() {
                     </DropdownMenuContent>
                 </DropdownMenu>
             ) : (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label="Log in"
-                    onClick={openLoginDialog}
-                >
-                    <UserRound />
-                    <span className="hidden sm:inline">Log in</span>
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label="Register"
+                        onClick={() => navigate("/register")}
+                    >
+                        <span className="hidden sm:inline">Register</span>
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label="Log in"
+                        onClick={openLoginDialog}
+                    >
+                        <UserRound />
+                        <span className="hidden sm:inline">Log in</span>
+                    </Button>
+                </div>
             )}
         </header>
     );

@@ -5,4 +5,5 @@ export type User = {
   status: "pending" | "active" | "rejected";
   role: "member" | "admin";
   createdAt: Date;
+  needsLink: boolean;
 };

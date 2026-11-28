@@ -3,4 +3,5 @@ export type UserQuery = {
   username?: string;
   status?: "pending" | "active" | "rejected";
   role?: "member" | "admin";
+  placeholder?: boolean;
 };

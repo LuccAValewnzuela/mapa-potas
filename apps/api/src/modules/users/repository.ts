@@ -8,11 +8,14 @@ const userColumns = {
   username: users.username,
   displayName: users.displayName,
   avatarKey: users.avatarKey,
+  isPlaceholder: users.isPlaceholder,
   status: users.status,
   role: users.role,
   createdAt: users.createdAt,
+  claimedAt: users.claimedAt,
   reviewedAt: users.reviewedAt,
   reviewedBy: users.reviewedBy,
+  createdBy: users.createdBy,
 };
 
 export class UsersRepository {
@@ -22,12 +25,31 @@ export class UsersRepository {
     if (query.username) filters.push(eq(users.username, query.username));
     if (query.status) filters.push(eq(users.status, query.status));
     if (query.role) filters.push(eq(users.role, query.role));
+    if (query.placeholder !== undefined) {
+      filters.push(eq(users.isPlaceholder, query.placeholder));
+    }
 
     return db
       .select(userColumns)
       .from(users)
       .where(filters.length ? and(...filters) : undefined)
       .orderBy(asc(users.username));
+  }
+
+  static async insertPlaceholder(input: { username: string; createdBy: string }) {
+    const [user] = await db
+      .insert(users)
+      .values({
+        username: input.username,
+        displayName: input.username,
+        passwordHash: null,
+        isPlaceholder: true,
+        status: "pending",
+        role: "member",
+        createdBy: input.createdBy,
+      })
+      .returning(userColumns);
+    return user;
   }
 
   static async reviewUser(id: string, status: "active" | "rejected", reviewedBy: string) {
