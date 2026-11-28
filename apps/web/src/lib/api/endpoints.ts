@@ -1,4 +1,5 @@
 import { api, toQueryString } from "./client";
+import { ApiError } from "./errors";
 import type {
   AdminUserQuery,
   AuthUser,
@@ -11,6 +12,7 @@ import type {
   EventQuery,
   LoginInput,
   Photo,
+  PhotoUploadUrl,
   Place,
   RegisterInput,
   UpdateEventInput,
@@ -65,13 +67,32 @@ export const placesApi = {
 };
 
 export const photosApi = {
-  upload: (eventId: string, file: File) => {
-    const body = new FormData();
-    body.append("photo", file);
-    return api.post<Photo>(
-      `/events/${encodeURIComponent(eventId)}/photos`,
-      body,
+  upload: async (eventId: string, file: File) => {
+    const encodedEventId = encodeURIComponent(eventId);
+    const upload = await api.post<PhotoUploadUrl>(
+      `/events/${encodedEventId}/photos/upload-url`,
+      { contentType: file.type, size: file.size },
     );
+
+    if (upload.mode === "local") {
+      const body = new FormData();
+      body.append("photo", file);
+      return api.post<Photo>(`/events/${encodedEventId}/photos`, body);
+    }
+
+    const response = await fetch(upload.uploadUrl, {
+      method: "PUT",
+      headers: upload.headers,
+      body: file,
+    });
+    if (!response.ok) {
+      throw new ApiError(response.status, "upload_failed", "Could not upload photo");
+    }
+
+    return api.post<Photo>(`/events/${encodedEventId}/photos/complete`, {
+      storageKey: upload.storageKey,
+      contentType: file.type,
+    });
   },
   remove: (id: string) => api.delete(`/photos/${encodeURIComponent(id)}`),
 };

@@ -71,6 +71,15 @@ export type Photo = {
   url: string;
 };
 
+export type PhotoUploadUrl =
+  | { mode: "local" }
+  | {
+      mode: "direct";
+      uploadUrl: string;
+      storageKey: string;
+      headers: Record<string, string>;
+    };
+
 export type UserStats = {
   id: string;
   username: string;

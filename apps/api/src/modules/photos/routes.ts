@@ -9,4 +9,6 @@ photoRoutes.delete("/:id", requireActiveUser, PhotosController.delete);
 
 export const eventPhotoRoutes = new Hono<AuthEnv>();
 
+eventPhotoRoutes.post("/:id/photos/upload-url", requireActiveUser, PhotosController.createUploadUrl);
+eventPhotoRoutes.post("/:id/photos/complete", requireActiveUser, PhotosController.completeUpload);
 eventPhotoRoutes.post("/:id/photos", requireActiveUser, PhotosController.upload);
