@@ -49,6 +49,7 @@ export const eventsApi = {
   list: (query: EventQuery = {}) =>
     api.get<Event[]>(
       `/events${toQueryString({
+        includeInactive: query.includeInactive,
         userIds: query.userIds,
         from: query.from,
         to: query.to,

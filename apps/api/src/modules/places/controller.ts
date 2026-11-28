@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { AuthEnv } from "../../middleware/auth";
+import { currentUser, type AuthEnv } from "../../middleware/auth";
 import { createPlaceSchema } from "./dto/create-place.dto";
 import { nearbyPlacesQuerySchema } from "./dto/nearby-places-query.dto";
 import type { NearbyPlace, Place } from "./models/place";
@@ -18,7 +18,7 @@ export class PlacesController {
       name: dto.name,
       latitude: dto.latitude,
       longitude: dto.longitude,
-      createdBy: c.get("user").id,
+      createdBy: currentUser(c).id,
     });
 
     return c.json(PlacesController.toPlaceDto(place), 201);

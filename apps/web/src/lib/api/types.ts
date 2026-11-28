@@ -70,6 +70,7 @@ export type Comment = {
 export type EventDetail = Event & {
   comments: Comment[];
   photoIds: string[];
+  photos: Photo[];
 };
 
 export type Photo = {
@@ -118,6 +119,7 @@ export type CreatePlaceholderInput = {
 };
 
 export type EventQuery = {
+  includeInactive?: boolean;
   userIds?: string[];
   from?: string;
   to?: string;

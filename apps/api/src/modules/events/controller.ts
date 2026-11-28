@@ -1,5 +1,6 @@
 import type { Context } from "hono";
-import type { AuthEnv } from "../../middleware/auth";
+import { currentUser, type AuthEnv } from "../../middleware/auth";
+import { toPhotoDto } from "../photos/dto/photo.dto";
 import { commentIdSchema } from "./dto/comment-id.dto";
 import { createCommentSchema } from "./dto/create-comment.dto";
 import { createEventSchema } from "./dto/create-event.dto";
@@ -14,13 +15,13 @@ import { EventsService } from "./service";
 export class EventsController {
   static async getEvents(c: Context<AuthEnv>) {
     const query = eventQuerySchema.parse(c.req.query());
-    const events = await EventsService.getEvents(query);
+    const events = await EventsService.getEvents(query, c.get("user"));
     return c.json(events.map(EventsController.toEventDto));
   }
 
   static async getEventById(c: Context<AuthEnv>) {
     const id = eventIdSchema.parse(c.req.param("id"));
-    const event = await EventsService.getEventDetail(id);
+    const event = await EventsService.getEventDetail(id, c.get("user"));
     return c.json(EventsController.toEventDetailDto(event));
   }
 
@@ -33,7 +34,7 @@ export class EventsController {
       longitude: dto.longitude,
       occurredAt: dto.occurredAt,
       note: dto.note,
-    }, c.get("user"));
+    }, currentUser(c));
 
     return c.json(EventsController.toEventDto(event), 201);
   }
@@ -41,14 +42,14 @@ export class EventsController {
   static async updateEvent(c: Context<AuthEnv>) {
     const id = eventIdSchema.parse(c.req.param("id"));
     const dto = updateEventSchema.parse(await c.req.json());
-    const event = await EventsService.updateEvent(id, c.get("user"), dto);
+    const event = await EventsService.updateEvent(id, currentUser(c), dto);
 
     return c.json(EventsController.toEventDto(event));
   }
 
   static async deleteEvent(c: Context<AuthEnv>) {
     const id = eventIdSchema.parse(c.req.param("id"));
-    await EventsService.deleteEvent(id, c.get("user"));
+    await EventsService.deleteEvent(id, currentUser(c));
 
     return c.body(null, 204);
   }
@@ -58,7 +59,7 @@ export class EventsController {
     const dto = createCommentSchema.parse(await c.req.json());
     const comment = await EventsService.createComment({
       eventId,
-      userId: c.get("user").id,
+      userId: currentUser(c).id,
       body: dto.body,
     });
 
@@ -67,7 +68,7 @@ export class EventsController {
 
   static async deleteComment(c: Context<AuthEnv>) {
     const id = commentIdSchema.parse(c.req.param("id"));
-    await EventsService.deleteComment(id, c.get("user"));
+    await EventsService.deleteComment(id, currentUser(c));
 
     return c.body(null, 204);
   }
@@ -93,6 +94,7 @@ export class EventsController {
       ...EventsController.toEventDto(event),
       comments: event.comments.map(EventsController.toCommentDto),
       photoIds: event.photoIds,
+      photos: event.photos.map(toPhotoDto),
     };
   }
 

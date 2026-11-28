@@ -1,6 +1,26 @@
-import { ImageIcon, MapPinIcon } from "lucide-react";
-import type { Event } from "@/lib/api";
+import { useMe } from "@/hooks/use-auth";
+import { useEventsDetail } from "@/hooks/use-events-detail";
+import { useDeletePhoto, useUploadPhoto } from "@/hooks/use-photos";
+import {
+    isApiError,
+    isSupportedPhotoType,
+    MAX_PHOTO_UPLOAD_BYTES,
+    PHOTO_ACCEPT_ATTRIBUTE,
+    photoUrl,
+    type Event,
+    type Photo,
+} from "@/lib/api";
 import { formatEventDate } from "@/lib/utils";
+import {
+    ImageIcon,
+    Loader2Icon,
+    MapPinIcon,
+    PlusIcon,
+    RotateCcwIcon,
+    Trash2Icon,
+} from "lucide-react";
+import { useState, type ChangeEvent } from "react";
+import { Button, buttonVariants } from "../ui/button";
 import { UserAvatar } from "../user-avatar";
 import { PanelShell } from "./panel-shell";
 
@@ -10,7 +30,55 @@ type EventPanelProps = {
     onBack?: () => void;
 };
 
+function toErrorMessage(error: unknown, fallback: string) {
+    return isApiError(error) ? error.message : fallback;
+}
+
 export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
+    const meQuery = useMe();
+    const detailQuery = useEventsDetail(event.id);
+    const uploadPhoto = useUploadPhoto(event.id);
+    const deletePhoto = useDeletePhoto(event.id);
+    const [uploadError, setUploadError] = useState<string | null>(null);
+
+    const me = meQuery.data;
+    const isAdmin = me?.role === "admin" && me.status === "active";
+    const canAddPhoto = Boolean(
+        me && me.status === "active" && (isAdmin || me.id === event.userId),
+    );
+
+    function canDeletePhoto(photo: Photo) {
+        return Boolean(
+            me && me.status === "active" && (isAdmin || photo.uploadedBy === me.id),
+        );
+    }
+
+    function handleFileChange(changeEvent: ChangeEvent<HTMLInputElement>) {
+        const file = changeEvent.currentTarget.files?.[0];
+        changeEvent.currentTarget.value = "";
+        if (!file) return;
+
+        if (!isSupportedPhotoType(file.type)) {
+            setUploadError("Choose a JPEG, PNG, WebP, or GIF image.");
+            return;
+        }
+        if (file.size === 0) {
+            setUploadError("Photo is empty.");
+            return;
+        }
+        if (file.size > MAX_PHOTO_UPLOAD_BYTES) {
+            setUploadError("Photo must be 10 MB or smaller.");
+            return;
+        }
+
+        setUploadError(null);
+        uploadPhoto.mutate(file, {
+            onError: (error) => setUploadError(toErrorMessage(error, "Could not add photo")),
+        });
+    }
+
+    const photos = detailQuery.data?.photos ?? [];
+
     return (
         <PanelShell
             title={event.displayName}
@@ -44,17 +112,100 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                 </section>
 
                 <section>
-                    <h3 className="text-sm font-semibold">Photos</h3>
-                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                        {[0, 1, 2].map((index) => (
-                            <div
-                                key={index}
-                                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border bg-muted text-muted-foreground"
+                    <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold">Photos</h3>
+                        {canAddPhoto ? (
+                            <label
+                                className={buttonVariants({
+                                    variant: "outline",
+                                    size: "xs",
+                                    className: "cursor-pointer",
+                                })}
                             >
-                                <ImageIcon className="size-5" />
-                                <span className="text-[0.65rem]">Coming soon</span>
+                                <input
+                                    type="file"
+                                    accept={PHOTO_ACCEPT_ATTRIBUTE}
+                                    className="sr-only"
+                                    onChange={handleFileChange}
+                                    disabled={uploadPhoto.isPending}
+                                    aria-label="Add photo"
+                                />
+                                {uploadPhoto.isPending ? (
+                                    <Loader2Icon className="animate-spin" />
+                                ) : (
+                                    <PlusIcon />
+                                )}
+                                {uploadPhoto.isPending ? "Adding..." : "Add photo"}
+                            </label>
+                        ) : null}
+                    </div>
+
+                    {uploadError ? (
+                        <p className="mt-2 text-xs text-destructive" role="alert">
+                            {uploadError}
+                        </p>
+                    ) : null}
+
+                    <div className="mt-2">
+                        {detailQuery.isPending ? (
+                            <p
+                                className="flex items-center gap-2 text-sm text-muted-foreground"
+                                role="status"
+                            >
+                                <Loader2Icon className="size-4 animate-spin" />
+                                Loading photos...
+                            </p>
+                        ) : detailQuery.isError ? (
+                            <div
+                                className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
+                                role="alert"
+                            >
+                                <span>{toErrorMessage(detailQuery.error, "Could not load photos")}</span>
+                                <Button
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    onClick={() => void detailQuery.refetch()}
+                                >
+                                    <RotateCcwIcon />
+                                    Retry
+                                </Button>
                             </div>
-                        ))}
+                        ) : photos.length === 0 ? (
+                            <div className="flex aspect-video flex-col items-center justify-center gap-1 rounded-md border border-dashed bg-muted text-muted-foreground">
+                                <ImageIcon className="size-5" />
+                                <span className="text-sm">No photos yet</span>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                {photos.map((photo) => (
+                                    <div
+                                        key={photo.id}
+                                        className="group relative aspect-square overflow-hidden rounded-md border bg-muted"
+                                    >
+                                        <img
+                                            src={photoUrl(photo.id)}
+                                            alt="Pota photo"
+                                            loading="lazy"
+                                            className="size-full object-cover"
+                                        />
+                                        {canDeletePhoto(photo) ? (
+                                            <Button
+                                                type="button"
+                                                size="icon-xs"
+                                                variant="destructive"
+                                                className="absolute top-1 right-1 opacity-80 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                                                aria-label="Delete photo"
+                                                onClick={() => deletePhoto.mutate(photo.id)}
+                                                disabled={deletePhoto.isPending}
+                                            >
+                                                <Trash2Icon />
+                                            </Button>
+                                        ) : null}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </section>
 

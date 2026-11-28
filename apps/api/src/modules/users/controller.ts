@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { AuthEnv } from "../../middleware/auth";
+import { currentUser, type AuthEnv } from "../../middleware/auth";
 import { createUserSchema } from "./dto/create-user.dto";
 import { userIdSchema } from "./dto/user-id.dto";
 import { userQuerySchema } from "./dto/user-query.dto";
@@ -12,7 +12,7 @@ export class UsersController {
     const dto = createUserSchema.parse(await c.req.json());
     const user = await UsersService.createPlaceholder({
       username: dto.username,
-      createdBy: c.get("user").id,
+      createdBy: currentUser(c).id,
     });
     return c.json(UsersController.toDto(user), 201);
   }
@@ -37,12 +37,12 @@ export class UsersController {
   }
 
   static async approve(c: Context<AuthEnv>) {
-    const user = await UsersService.approve(userIdSchema.parse(c.req.param("id")), c.get("user").id);
+    const user = await UsersService.approve(userIdSchema.parse(c.req.param("id")), currentUser(c).id);
     return c.json(UsersController.toDto(user));
   }
 
   static async reject(c: Context<AuthEnv>) {
-    const user = await UsersService.reject(userIdSchema.parse(c.req.param("id")), c.get("user").id);
+    const user = await UsersService.reject(userIdSchema.parse(c.req.param("id")), currentUser(c).id);
     return c.json(UsersController.toDto(user));
   }
 

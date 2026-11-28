@@ -36,7 +36,7 @@ export class EventsRepository {
       .leftJoin(places, eq(places.id, events.placeId))
       .where(
         and(
-          eq(users.status, "active"),
+          query.includeInactive === true ? undefined : eq(users.status, "active"),
           query.id ? eq(events.id, query.id) : undefined,
           query.userIds && query.userIds.length > 0
             ? inArray(events.userId, query.userIds)

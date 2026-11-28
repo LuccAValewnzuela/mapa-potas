@@ -169,15 +169,16 @@ Requires an active admin. Returns the updated `User`.
 
 ## Events
 
-Events whose author is not active are hidden from all public event reads.
+Events whose author is not active are hidden from public event reads. Active admins can opt in to seeing them.
 
 ### List events
 
 ```http
-GET /events?userIds=uuid1,uuid2&from=2026-01-01&to=2026-12-31
+GET /events?userIds=uuid1,uuid2&from=2026-01-01&to=2026-12-31&includeInactive=true
 ```
 
 - `userIds`: optional comma-separated list, maximum 100 UUIDs.
+- `includeInactive`: optional boolean (`true` or `false`). Only active admins may pass `true`; otherwise the request returns `403`.
 - `from` / `to`: optional ISO dates or date-times.
 - A date-only `to` value includes the full UTC day.
 - Results are sorted by `occurredAt` descending.
@@ -190,7 +191,7 @@ Returns `Event[]`.
 GET /events/:id
 ```
 
-Returns `EventDetail`: the event, its comments from active authors, and its photo IDs.
+Returns `EventDetail`: the event, its comments from active authors, photo IDs, and photo metadata. Inactive-author events are visible only to active admins.
 
 ### Create event
 
@@ -301,16 +302,9 @@ Requires an active user. Allowed for the comment author or an active admin. Retu
 
 ## Photos
 
-Photos are hidden when their event author is inactive.
+Photos are hidden from public reads when their event author is inactive. Active admins can read them.
 
-### Upload photo
-
-```http
-POST /events/:id/photos
-Content-Type: multipart/form-data
-```
-
-Requires an active user. Multipart field name: `photo`.
+Members may upload only to their own potas (`event.userId` must equal the session user id). Active admins may upload to any pota, including potas whose author is pending or otherwise inactive.
 
 Allowed MIME types:
 
@@ -321,7 +315,48 @@ Allowed MIME types:
 
 Maximum size: 10 MiB. Empty files and unsupported types are rejected.
 
-Returns `201` with `Photo`.
+### Upload photo
+
+```http
+POST /events/:id/photos
+Content-Type: multipart/form-data
+```
+
+Requires an active user. Multipart field name: `photo`. Returns `201` with `Photo`.
+
+### Create upload URL
+
+```http
+POST /events/:id/photos/upload-url
+```
+
+Requires an active user.
+
+```json
+{
+  "contentType": "image/jpeg",
+  "size": 12345
+}
+```
+
+With local storage the response is `{ "mode": "local" }`; the client should then call the multipart endpoint. With object storage the response is `{ "mode": "direct", "uploadUrl": string, "storageKey": string, "headers": { "Content-Type": string } }`.
+
+### Complete upload
+
+```http
+POST /events/:id/photos/complete
+```
+
+Requires an active user.
+
+```json
+{
+  "storageKey": "photos/.../....jpg",
+  "contentType": "image/jpeg"
+}
+```
+
+Verifies the completed object and returns `201` with `Photo`.
 
 ### Get photo bytes
 
@@ -329,7 +364,7 @@ Returns `201` with `Photo`.
 GET /photos/:id
 ```
 
-Public. Returns the file bytes with the stored image content type, immutable caching, and `X-Content-Type-Options: nosniff`. Missing or hidden photos return `404`.
+Public for photos on visible potas. Returns the file bytes with the stored image content type, immutable caching, and `X-Content-Type-Options: nosniff`. With object storage the endpoint redirects to a signed URL. Missing or hidden photos return `404`; active admins may read photos on inactive-author potas.
 
 ### Delete photo
 
@@ -337,7 +372,7 @@ Public. Returns the file bytes with the stored image content type, immutable cac
 DELETE /photos/:id
 ```
 
-Requires an active user and must be the uploader. The uploader does not have to own the event. Returns `204` and removes the file from disk.
+Requires an active user. Allowed for the photo uploader or an active admin. The uploader does not have to own the event. Returns `204` and removes the file from disk.
 
 `Photo.url` is relative to the API base, for example `/photos/<id>`.
 
@@ -453,6 +488,7 @@ Place & {
 Event & {
   comments: Comment[];
   photoIds: string[];
+  photos: Photo[];
 }
 ```
 

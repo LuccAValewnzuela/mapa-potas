@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { assertCanDeletePhoto, assertCanUploadPhoto, isActiveAdmin } from "../../lib/authorization";
 import { AppError } from "../../lib/errors";
 import {
   deleteFile,
@@ -23,7 +24,8 @@ import { PhotosRepository } from "./repository";
 
 export class PhotosService {
   static async upload(eventId: string, actor: SessionUser, file: File) {
-    await EventsService.getEventById(eventId);
+    const event = await EventsService.getEventForActor(eventId, actor);
+    assertCanUploadPhoto(actor, event);
 
     const extension = this.validateUpload(file.type, file.size);
     const storageKey = `photos/${randomUUID()}${extension}`;
@@ -42,7 +44,8 @@ export class PhotosService {
     actor: SessionUser,
     input: CreatePhotoUploadUrlDto,
   ): Promise<PhotoUploadUrlDto> {
-    await EventsService.getEventById(eventId);
+    const event = await EventsService.getEventForActor(eventId, actor);
+    assertCanUploadPhoto(actor, event);
 
     const extension = this.validateUpload(input.contentType, input.size);
     if (!usesObjectStorage()) return { mode: "local" };
@@ -63,7 +66,8 @@ export class PhotosService {
     actor: SessionUser,
     input: CompletePhotoUploadDto,
   ) {
-    await EventsService.getEventById(eventId);
+    const event = await EventsService.getEventForActor(eventId, actor);
+    assertCanUploadPhoto(actor, event);
     this.assertUploadKey(input.storageKey, eventId, actor.id, input.contentType);
 
     let stat;
@@ -94,8 +98,10 @@ export class PhotosService {
     });
   }
 
-  static async getBytes(id: string) {
-    const photo = await PhotosRepository.getPhotoById(id);
+  static async getBytes(id: string, actor?: SessionUser | null) {
+    const photo = await PhotosRepository.getPhotoById(id, {
+      includeInactive: isActiveAdmin(actor),
+    });
     if (!photo) throw new AppError(404, "photo_not_found", "Photo not found");
 
     try {
@@ -109,8 +115,10 @@ export class PhotosService {
     }
   }
 
-  static async getReadUrl(id: string) {
-    const photo = await PhotosRepository.getPhotoById(id);
+  static async getReadUrl(id: string, actor?: SessionUser | null) {
+    const photo = await PhotosRepository.getPhotoById(id, {
+      includeInactive: isActiveAdmin(actor),
+    });
     if (!photo) throw new AppError(404, "photo_not_found", "Photo not found");
 
     try {
@@ -126,11 +134,11 @@ export class PhotosService {
   }
 
   static async delete(id: string, actor: SessionUser) {
-    const photo = await PhotosRepository.getPhotoById(id);
+    const photo = await PhotosRepository.getPhotoById(id, {
+      includeInactive: isActiveAdmin(actor),
+    });
     if (!photo) throw new AppError(404, "photo_not_found", "Photo not found");
-    if (photo.uploadedBy !== actor.id) {
-      throw new AppError(403, "forbidden", "You can only delete your own photos");
-    }
+    assertCanDeletePhoto(actor, photo);
 
     const deleted = await PhotosRepository.deletePhoto(id);
     if (!deleted) throw new AppError(404, "photo_not_found", "Photo not found");

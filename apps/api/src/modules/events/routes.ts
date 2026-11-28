@@ -1,11 +1,11 @@
 import { Hono } from "hono";
-import { type AuthEnv, requireActiveUser } from "../../middleware/auth";
+import { type AuthEnv, optionalUser, requireActiveUser } from "../../middleware/auth";
 import { EventsController } from "./controller";
 
 export const eventsRoutes = new Hono<AuthEnv>();
 
-eventsRoutes.get("/", EventsController.getEvents);
-eventsRoutes.get("/:id", EventsController.getEventById);
+eventsRoutes.get("/", optionalUser, EventsController.getEvents);
+eventsRoutes.get("/:id", optionalUser, EventsController.getEventById);
 eventsRoutes.post("/", requireActiveUser, EventsController.createEvent);
 eventsRoutes.post("/:id/comments", requireActiveUser, EventsController.createComment);
 eventsRoutes.patch("/:id", requireActiveUser, EventsController.updateEvent);

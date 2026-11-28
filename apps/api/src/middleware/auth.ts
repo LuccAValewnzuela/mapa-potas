@@ -7,19 +7,19 @@ import { AuthRepository } from "../modules/auth/repository";
 
 export type AuthEnv = {
   Variables: {
-    user: SessionUser;
+    user?: SessionUser;
   };
 };
 
-async function sessionUser(c: Context): Promise<SessionUser> {
+async function findSessionUser(c: Context): Promise<SessionUser | null> {
   const sessionId = getCookie(c, "session");
   if (!sessionId || !z.uuid().safeParse(sessionId).success) {
-    throw new AppError(401, "unauthorized", "Login required");
+    return null;
   }
 
   const row = await AuthRepository.findSessionUser(sessionId);
   if (!row || row.expiresAt <= new Date()) {
-    throw new AppError(401, "unauthorized", "Login required");
+    return null;
   }
 
   return {
@@ -32,6 +32,27 @@ async function sessionUser(c: Context): Promise<SessionUser> {
     needsLink: row.status === "pending",
   };
 }
+
+async function sessionUser(c: Context): Promise<SessionUser> {
+  const user = await findSessionUser(c);
+  if (!user) {
+    throw new AppError(401, "unauthorized", "Login required");
+  }
+  return user;
+}
+
+export function currentUser(c: Context<AuthEnv>): SessionUser {
+  const user = c.get("user");
+  if (!user) {
+    throw new AppError(401, "unauthorized", "Login required");
+  }
+  return user;
+}
+
+export const optionalUser: MiddlewareHandler<AuthEnv> = async (c, next) => {
+  c.set("user", (await findSessionUser(c)) ?? undefined);
+  await next();
+};
 
 export const requireUser: MiddlewareHandler<AuthEnv> = async (c, next) => {
   c.set("user", await sessionUser(c));

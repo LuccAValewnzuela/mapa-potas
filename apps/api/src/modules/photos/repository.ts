@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "../../db";
 import { events, photos, users } from "../../db/schema";
 import type { CreatePhotoInput } from "./models/photo-input";
@@ -18,16 +18,29 @@ export class PhotosRepository {
     return row;
   }
 
-  static async getPhotoById(id: string) {
+  static async getPhotoById(id: string, options: { includeInactive?: boolean } = {}) {
     const [row] = await db
       .select(photoColumns)
       .from(photos)
       .innerJoin(events, eq(events.id, photos.eventId))
       .innerJoin(users, eq(users.id, events.userId))
-      .where(and(eq(photos.id, id), eq(users.status, "active")))
+      .where(
+        and(
+          eq(photos.id, id),
+          options.includeInactive === true ? undefined : eq(users.status, "active"),
+        ),
+      )
       .limit(1);
 
     return row;
+  }
+
+  static async getPhotosByEventId(eventId: string) {
+    return db
+      .select(photoColumns)
+      .from(photos)
+      .where(eq(photos.eventId, eventId))
+      .orderBy(asc(photos.createdAt));
   }
 
   static async deletePhoto(id: string) {

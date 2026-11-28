@@ -16,6 +16,10 @@ function dateBound(edge: "start" | "end") {
 
 export const eventQuerySchema = z
   .object({
+    includeInactive: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((value) => value === "true"),
     userIds: z
       .string()
       .optional()

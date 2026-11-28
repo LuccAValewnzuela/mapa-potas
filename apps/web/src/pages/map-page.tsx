@@ -4,6 +4,7 @@ import { CreatePotaDialog } from "@/components/map/create-pota-dialog";
 import { groupEventsByPlace, type PlaceGroup } from "@/components/map/group-events";
 import { PlacePanel } from "@/components/map/place-panel";
 import { Button } from "@/components/ui/button";
+import { useMe } from "@/hooks/use-auth";
 import { useEvents } from "@/hooks/use-events";
 import { isApiError, type Event, type Place } from "@/lib/api";
 import type { MapPoint } from "@/lib/map-config";
@@ -38,7 +39,11 @@ function MapNotice({ children, icon, role, action} : MapNoticeProps) {
 
 
 export function MapPage() {
-    const eventsQuery = useEvents();
+    const meQuery = useMe();
+    const me = meQuery.data;
+    const isAdmin = Boolean(me && me.role === "admin" && me.status === "active");
+    const eventQuery = useMemo(() => (isAdmin ? { includeInactive: true } : {}), [isAdmin]);
+    const eventsQuery = useEvents(eventQuery);
     const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
 
     const errorMessage = isApiError(eventsQuery.error) ? eventsQuery.error.message : "Could not load events";

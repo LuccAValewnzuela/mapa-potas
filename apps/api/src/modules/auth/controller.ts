@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
-import type { AuthEnv } from "../../middleware/auth";
+import { currentUser, type AuthEnv } from "../../middleware/auth";
 import type { AuthUserDto } from "./dto/auth-user.dto";
 import { linkSchema } from "./dto/link.dto";
 import { loginSchema } from "./dto/login.dto";
@@ -21,13 +21,13 @@ export class AuthController {
   }
 
   static async linkableUsers(c: Context<AuthEnv>) {
-    return c.json(await AuthService.linkableUsers(c.get("user").id));
+    return c.json(await AuthService.linkableUsers(currentUser(c).id));
   }
 
   static async link(c: Context<AuthEnv>) {
     const dto = linkSchema.parse(await c.req.json());
     const result = await AuthService.link({
-      userId: c.get("user").id,
+      userId: currentUser(c).id,
       placeholderUserId: dto.placeholderUserId,
     });
     AuthController.setSessionCookie(c, result.session);
@@ -45,7 +45,7 @@ export class AuthController {
   }
 
   static async me(c: Context<AuthEnv>) {
-    return c.json(AuthController.toDto(c.get("user")));
+    return c.json(AuthController.toDto(currentUser(c)));
   }
 
   static async logout(c: Context<AuthEnv>) {

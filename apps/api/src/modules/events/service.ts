@@ -1,30 +1,43 @@
+import { isActiveAdmin } from "../../lib/authorization";
 import { AppError, isUniqueViolation } from "../../lib/errors";
 import { deleteFile } from "../../lib/storage";
 import type { SessionUser } from "../auth/models/session-user";
 import { PlacesService } from "../places/service";
+import { PhotosRepository } from "../photos/repository";
 import type { CreateCommentInput, CreateEventInput, UpdateEventInput } from "./models/event-input";
 import type { EventQuery } from "./models/event-query";
 import { EventsRepository } from "./repository";
 
 export class EventsService {
-  static async getEvents(query: EventQuery) {
+  static async getEvents(query: EventQuery, actor?: SessionUser | null) {
+    if (query.includeInactive === true && !isActiveAdmin(actor)) {
+      throw new AppError(403, "forbidden", "Admin only");
+    }
     return EventsRepository.getEvents(query);
   }
 
-  static async getEventById(id: string) {
-    const [event] = await EventsRepository.getEvents({ id });
+  static async getEventById(id: string, options: { includeInactive?: boolean } = {}) {
+    const [event] = await EventsRepository.getEvents({
+      id,
+      includeInactive: options.includeInactive === true,
+    });
     if (!event) throw new AppError(404, "event_not_found", "Event not found");
     return event;
   }
 
-  static async getEventDetail(id: string) {
-    const event = await EventsService.getEventById(id);
-    const [comments, photoIds] = await Promise.all([
+  static async getEventForActor(id: string, actor?: SessionUser | null) {
+    return EventsService.getEventById(id, { includeInactive: isActiveAdmin(actor) });
+  }
+
+  static async getEventDetail(id: string, actor?: SessionUser | null) {
+    const event = await EventsService.getEventForActor(id, actor);
+    const [comments, photoIds, photos] = await Promise.all([
       EventsRepository.getCommentsByEventId(id),
       EventsRepository.getPhotoIdsByEventId(id),
+      PhotosRepository.getPhotosByEventId(id),
     ]);
 
-    return { ...event, comments, photoIds };
+    return { ...event, comments, photoIds, photos };
   }
 
   static async createEvent(eventData: CreateEventInput, actor: SessionUser) {
@@ -37,7 +50,7 @@ export class EventsService {
     try {
       const result = await EventsRepository.createEvent(eventData);
       if (!result) throw new AppError(500, "internal_error", "Could not create event");
-      return EventsService.getEventById(result.id);
+      return EventsService.getEventForActor(result.id, actor);
     } catch(error) {
       if(isUniqueViolation(error)) throw new AppError(409, "event_exists", "The same user already has a pota");
       throw error;

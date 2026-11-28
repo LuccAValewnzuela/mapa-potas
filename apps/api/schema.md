@@ -31,17 +31,19 @@ POST   /admin/users          requireAdmin, creates passwordless placeholder
 POST   /admin/users/:id/approve
 POST   /admin/users/:id/reject
 
-GET    /events               ?userIds&from&to
-GET    /events/:id           event + comments + photo ids
+GET    /events               ?userIds&from&to&includeInactive (admin only)
+GET    /events/:id           event + comments + photo ids + photos (admin can read inactive)
 POST   /events               requireActive, admin may pass another userId
 PATCH  /events/:id           requireActive, owner
 DELETE /events/:id           requireActive, owner
 POST   /events/:id/comments  requireActive
 DELETE /comments/:id         requireActive, author
 
-POST   /events/:id/photos    requireActive
-GET    /photos/:id           file bytes
-DELETE /photos/:id           requireActive, uploader
+POST   /events/:id/photos/upload-url requireActive, own event or admin
+POST   /events/:id/photos/complete   requireActive, own event or admin
+POST   /events/:id/photos            requireActive, own event or admin
+GET    /photos/:id           file bytes, admin can read inactive-author photos
+DELETE /photos/:id           requireActive, uploader or admin
 
 GET    /places/nearby        ?lat&lng&radius=75
 POST   /places               requireActive
