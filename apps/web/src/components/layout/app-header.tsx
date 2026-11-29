@@ -53,6 +53,7 @@ export function AppHeader() {
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onSelect={() => navigate("/")}>Map</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => navigate("/profile")}>Profile</DropdownMenuItem>
                         {user.needsLink ? (
                             <DropdownMenuItem onSelect={() => navigate("/link")}>
                                 Complete setup
