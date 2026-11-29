@@ -152,7 +152,7 @@ function CommentItem({
     const isReply = comment.parentId !== null;
 
     return (
-        <div className={cn("flex gap-2", isReply && "pl-2")}>
+        <div className={cn("flex gap-2 border-b border-border/50 pb-3", isReply && "pl-2")}>
             <UserAvatar
                 displayName={comment.displayName}
                 className="size-6 text-[10px]"

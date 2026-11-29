@@ -28,7 +28,7 @@ function MapNotice({ children, icon, role, action} : MapNoticeProps) {
         <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center p-4">
             <div
                 role={role}
-                className="pointer-events-auto flex items-center gap-3 rounded-lg border bg-background/95 px-4 py-3 text-sm shadow-lg backdrop-blur">
+                className="app-surface pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-3 text-sm">
                     {icon}
                     <span>{children}</span>
                     {action}
@@ -104,7 +104,7 @@ export function MapPage() {
 
             {draftPoint && !isCreateOpen && !selection ? (
                 <div className="pointer-events-none absolute inset-x-0 bottom-6 z-[1000] flex justify-center px-4">
-                    <div className="pointer-events-auto flex items-center gap-1 rounded-lg border bg-background/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur">
+                    <div className="app-surface pointer-events-auto flex items-center gap-1 rounded-lg py-1.5 pr-1.5 pl-4">
                         <span className="mr-2 text-sm text-muted-foreground">
                             Create a pota here?
                         </span>

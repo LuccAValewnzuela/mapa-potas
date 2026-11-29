@@ -32,13 +32,13 @@ export function PlacePanel({ group, onClose, onSelectEvent, onCreatePota }: Plac
                 New pota
             </Button>
 
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col border-t border-border/60">
                 {group.events.map((event) => (
-                    <li key={event.id}>
+                    <li key={event.id} className="border-b border-border/60">
                         <button
                             type="button"
                             onClick={() => onSelectEvent(event)}
-                            className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="flex w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                             <UserAvatar displayName={event.displayName} />
                             <span className="min-w-0 flex-1">

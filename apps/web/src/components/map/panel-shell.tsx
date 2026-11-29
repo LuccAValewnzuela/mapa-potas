@@ -21,7 +21,7 @@ export function PanelShell({ title, subtitle, onClose, onBack, children }: Panel
     }, [onClose]);
 
     return (
-        <aside className="absolute inset-y-0 right-0 z-[1000] flex h-full w-full animate-in flex-col border-l bg-background shadow-xl slide-in-from-right-4 duration-200 sm:max-w-sm">
+        <aside className="app-surface absolute inset-y-3 right-3 z-[1000] flex w-[calc(100%-1.5rem)] animate-in flex-col rounded-lg slide-in-from-right-4 duration-200 sm:inset-y-4 sm:right-4 sm:max-w-sm">
             <header className="flex shrink-0 items-start gap-2 border-b p-4">
                 {onBack ? (
                     <Button type="button" variant="ghost" size="icon" onClick={onBack} aria-label="Back">
@@ -29,8 +29,10 @@ export function PanelShell({ title, subtitle, onClose, onBack, children }: Panel
                     </Button>
                 ) : null}
                 <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-xl font-semibold">{title}</h2>
-                    {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+                    <h2 className="truncate text-xl font-semibold tracking-tight">{title}</h2>
+                    {subtitle ? (
+                        <div className="mt-1 text-sm text-muted-foreground">{subtitle}</div>
+                    ) : null}
                 </div>
                 <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close panel">
                     <XIcon />

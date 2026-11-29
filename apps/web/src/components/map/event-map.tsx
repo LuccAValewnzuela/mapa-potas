@@ -1,14 +1,16 @@
 import {
     DEFAULT_MAP_CENTER,
     DEFAULT_MAP_ZOOM,
+    createPlaceMarkerIcon,
     DRAFT_MARKER_ICON,
-    OSM_ATTRIBUTION,
-    OSM_TITLE_URL,
+    MAP_ATTRIBUTION,
+    MAP_TILE_URL,
     setupLeafletIcons,
+    SOLO_MARKER_ICON,
     type MapPoint,
 } from "@/lib/map-config";
 import { latLngBounds } from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import type { Event } from "@/lib/api";
 import type { PlaceGroup } from "./group-events";
@@ -41,6 +43,11 @@ function FitToEvents({ groups, orphans }: { groups: PlaceGroup[]; orphans: Event
 }
 
 export function EventsMap({ groups, orphans, draftPoint, onMapClick, onSelectPlace, onSelectEvent }: EventsMapProps) {
+    const placeIcons = useMemo(
+        () => new Map(groups.map(group => [group.place.id, createPlaceMarkerIcon(group.events.length)])),
+        [groups],
+    );
+
     return (
         <MapContainer
             center={DEFAULT_MAP_CENTER}
@@ -48,7 +55,7 @@ export function EventsMap({ groups, orphans, draftPoint, onMapClick, onSelectPla
             scrollWheelZoom
             className="h-full w-full"
         >
-            <TileLayer attribution={OSM_ATTRIBUTION} url={OSM_TITLE_URL} />
+            <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} crossOrigin minZoom={1} />
             <FitToEvents groups={groups} orphans={orphans} />
             <MapClickHandler onClick={onMapClick} />
 
@@ -64,12 +71,14 @@ export function EventsMap({ groups, orphans, draftPoint, onMapClick, onSelectPla
                 <Marker
                     key={group.place.id}
                     position={[group.place.latitude, group.place.longitude]}
+                    icon={placeIcons.get(group.place.id)}
                     eventHandlers={{ click: () => onSelectPlace(group)}} />
             ))}
             {orphans.map(event => (
                 <Marker
                     key={event.id}
                     position={[event.latitude, event.longitude]}
+                    icon={SOLO_MARKER_ICON}
                     eventHandlers={{ click: () => onSelectEvent(event)}} />
             ))}
             

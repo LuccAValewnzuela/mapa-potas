@@ -85,7 +85,7 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
             title={event.displayName}
             subtitle={
                 <span className="flex flex-col gap-1">
-                    <span>{formatEventDate(event.occurredAt)}</span>
+                    <time dateTime={event.occurredAt}>{formatEventDate(event.occurredAt)}</time>
                     {event.place ? (
                         <span className="flex items-center gap-1">
                             <MapPinIcon className="size-3.5" />
@@ -106,9 +106,11 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                 <section>
                     <h3 className="text-sm font-semibold">Note</h3>
                     {event.note ? (
-                        <p className="mt-1 whitespace-pre-wrap text-sm">{event.note}</p>
+                        <p className="mt-2 border-l-2 border-border pl-4 text-sm leading-relaxed whitespace-pre-wrap">
+                            {event.note}
+                        </p>
                     ) : (
-                        <p className="mt-1 text-sm text-muted-foreground">No note</p>
+                        <p className="mt-2 text-sm italic text-muted-foreground">No note</p>
                     )}
                 </section>
 
@@ -178,17 +180,17 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                                 <span className="text-sm">No photos yet</span>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            <div className="polaroid-grid mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
                                 {photos.map((photo) => (
                                     <div
                                         key={photo.id}
-                                        className="group relative aspect-square overflow-hidden rounded-md border bg-muted"
+                                        className="polaroid-frame group relative"
                                     >
                                         <img
                                             src={photoUrl(photo.id)}
                                             alt="Pota photo"
                                             loading="lazy"
-                                            className="size-full object-cover"
+                                            className="object-cover"
                                         />
                                         {canDeletePhoto(photo) ? (
                                             <Button

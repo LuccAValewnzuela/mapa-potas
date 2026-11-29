@@ -14,7 +14,7 @@ import {
 } from "../ui/dropdown-menu";
 
 
-const APP_TITLE = "Mapa potas - Komarov";
+const APP_TITLE = "Mapa potas — Komarov";
 
 export function AppHeader() {
     const me = useMe();
@@ -24,11 +24,11 @@ export function AppHeader() {
     const user = me.data ?? null;
 
     return (
-        <header className="relative z-50 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-background px-4 sm:h-16 sm:px-6">
+        <header className="relative z-50 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-card px-4 sm:h-16 sm:px-6">
             <div className="min-w-0">
-                <p className="truncate text-lg font-semibold tracking-tight sm:text-xl">
+                <h1 className="truncate text-lg font-semibold tracking-tight sm:text-xl">
                     {APP_TITLE}
-                </p>
+                </h1>
             </div>
 
             {user ? (
