@@ -1,3 +1,5 @@
+import type { Event } from "@/lib/api";
+import type { GeocodeResult } from "@/lib/geocoding";
 import {
     DEFAULT_MAP_CENTER,
     DEFAULT_MAP_ZOOM,
@@ -5,14 +7,15 @@ import {
     DRAFT_MARKER_ICON,
     MAP_ATTRIBUTION,
     MAP_TILE_URL,
+    SEARCH_RESULT_MARKER_ICON,
     setupLeafletIcons,
     SOLO_MARKER_ICON,
+    type MapFocusRequest,
     type MapPoint,
 } from "@/lib/map-config";
 import { latLngBounds } from "leaflet";
-import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
-import type { Event } from "@/lib/api";
+import { useEffect, useMemo, useRef } from "react";
+import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { PlaceGroup } from "./group-events";
 import { MapClickHandler } from "./map-click-handler";
 
@@ -20,16 +23,34 @@ type EventsMapProps = {
     groups: PlaceGroup[];
     orphans: Event[];
     draftPoint: MapPoint | null;
+    searchResult: GeocodeResult | null;
+    focusRequest: MapFocusRequest | null;
     onMapClick: (point: MapPoint) => void;
+    onCenterChange: (point: MapPoint) => void;
     onSelectPlace: (group: PlaceGroup) => void;
     onSelectEvent: (event: Event) => void;
 };
 
 setupLeafletIcons();
 
-function FitToEvents({ groups, orphans }: { groups: PlaceGroup[]; orphans: Event[] }) {
+function FitToEvents({
+    groups,
+    orphans,
+    skip,
+}: {
+    groups: PlaceGroup[];
+    orphans: Event[];
+    skip: boolean;
+}) {
     const map = useMap();
+    const hasFocused = useRef(false);
     useEffect(() => {
+        if (skip) {
+            hasFocused.current = true;
+            return;
+        }
+        if (hasFocused.current) return;
+
         const points: [number, number][] = [
             ...groups.map((group) => [group.place.latitude, group.place.longitude] as [number, number]),
             ...orphans.map((event) => [event.latitude, event.longitude] as [number, number]),
@@ -37,12 +58,53 @@ function FitToEvents({ groups, orphans }: { groups: PlaceGroup[]; orphans: Event
 
         if(points.length === 0) return;
         map.fitBounds(latLngBounds(points), { padding: [48, 48], maxZoom: 14 });
-    }, [groups, orphans, map]);
+    }, [groups, orphans, map, skip]);
 
     return null;
 }
 
-export function EventsMap({ groups, orphans, draftPoint, onMapClick, onSelectPlace, onSelectEvent }: EventsMapProps) {
+function MapCenterReporter({ onChange }: { onChange: (point: MapPoint) => void }) {
+    const map = useMap();
+
+    useEffect(() => {
+        const center = map.getCenter();
+        onChange({ lat: center.lat, lng: center.lng });
+    }, [map, onChange]);
+
+    useMapEvents({
+        moveend() {
+            const center = map.getCenter();
+            onChange({ lat: center.lat, lng: center.lng });
+        },
+    });
+
+    return null;
+}
+
+function FlyToFocus({ request }: { request: MapFocusRequest | null }) {
+    const map = useMap();
+
+    useEffect(() => {
+        if (!request) return;
+        map.flyTo([request.point.lat, request.point.lng], Math.max(map.getZoom(), 15), {
+            duration: 1,
+        });
+    }, [map, request]);
+
+    return null;
+}
+
+export function EventsMap({
+    groups,
+    orphans,
+    draftPoint,
+    searchResult,
+    focusRequest,
+    onMapClick,
+    onCenterChange,
+    onSelectPlace,
+    onSelectEvent,
+}: EventsMapProps) {
     const placeIcons = useMemo(
         () => new Map(groups.map(group => [group.place.id, createPlaceMarkerIcon(group.events.length)])),
         [groups],
@@ -56,8 +118,19 @@ export function EventsMap({ groups, orphans, draftPoint, onMapClick, onSelectPla
             className="h-full w-full"
         >
             <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} crossOrigin minZoom={1} />
-            <FitToEvents groups={groups} orphans={orphans} />
+            <MapCenterReporter onChange={onCenterChange} />
+            <FitToEvents groups={groups} orphans={orphans} skip={focusRequest !== null} />
+            <FlyToFocus request={focusRequest} />
             <MapClickHandler onClick={onMapClick} />
+
+            {searchResult ? (
+                <Marker
+                    position={[searchResult.lat, searchResult.lng]}
+                    icon={SEARCH_RESULT_MARKER_ICON}
+                >
+                    <Tooltip>{searchResult.label}</Tooltip>
+                </Marker>
+            ) : null}
 
             {draftPoint ? (
                 <Marker

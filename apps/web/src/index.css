@@ -140,6 +140,24 @@
     font-size: 1rem;
   }
 
+  .app-marker--search {
+    width: 26px;
+    height: 26px;
+    background: var(--primary);
+    box-shadow:
+      0 0 0 5px oklch(0.55 0.15 250 / 0.22),
+      0 3px 8px oklch(0 0 0 / 0.25);
+    color: var(--primary-foreground);
+  }
+
+  .app-marker--search::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+
   .polaroid-frame {
     padding: 8px 8px 22px;
     border: 1px solid oklch(0.92 0 0);
