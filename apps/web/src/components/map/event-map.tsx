@@ -5,11 +5,11 @@ import {
     DEFAULT_MAP_ZOOM,
     createPlaceMarkerIcon,
     DRAFT_MARKER_ICON,
+    EVENT_MARKER_ICON,
     MAP_ATTRIBUTION,
     MAP_TILE_URL,
     SEARCH_RESULT_MARKER_ICON,
     setupLeafletIcons,
-    SOLO_MARKER_ICON,
     type MapFocusRequest,
     type MapPoint,
 } from "@/lib/map-config";
@@ -106,7 +106,13 @@ export function EventsMap({
     onSelectEvent,
 }: EventsMapProps) {
     const placeIcons = useMemo(
-        () => new Map(groups.map(group => [group.place.id, createPlaceMarkerIcon(group.events.length)])),
+        () =>
+            new Map(
+                groups.map(group => [
+                    group.place.id,
+                    group.events.length > 1 ? createPlaceMarkerIcon(group.events.length) : EVENT_MARKER_ICON,
+                ]),
+            ),
         [groups],
     );
 
@@ -114,6 +120,7 @@ export function EventsMap({
         <MapContainer
             center={DEFAULT_MAP_CENTER}
             zoom={DEFAULT_MAP_ZOOM}
+            zoomControl={false}
             scrollWheelZoom
             className="h-full w-full"
         >
@@ -151,7 +158,7 @@ export function EventsMap({
                 <Marker
                     key={event.id}
                     position={[event.latitude, event.longitude]}
-                    icon={SOLO_MARKER_ICON}
+                    icon={EVENT_MARKER_ICON}
                     eventHandlers={{ click: () => onSelectEvent(event)}} />
             ))}
             

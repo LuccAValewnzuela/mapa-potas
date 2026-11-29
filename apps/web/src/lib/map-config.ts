@@ -35,17 +35,16 @@ export const DRAFT_MARKER_ICON = new DivIcon({
     iconAnchor: [11, 11],
 });
 
-export const SOLO_MARKER_ICON = new DivIcon({
-    className: "app-marker-icon",
-    html: '<span class="app-marker app-marker--solo">1</span>',
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+export const EVENT_MARKER_ICON = new Icon({
+    iconUrl: "/pota-marker.png",
+    iconSize: [40, 40],
+    iconAnchor: [20, 37],
 });
 
 export function createPlaceMarkerIcon(count: number) {
     return new DivIcon({
         className: "app-marker-icon",
-        html: `<span class="app-marker">${count}</span>`,
+        html: `<span class="app-marker app-marker--group">${count}</span>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
     });

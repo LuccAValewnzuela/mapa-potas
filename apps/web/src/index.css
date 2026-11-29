@@ -126,8 +126,9 @@
     line-height: 1;
   }
 
-  .app-marker--solo {
-    background: var(--muted-foreground);
+  .app-marker--group {
+    background: #fccd3d;
+    color: oklch(0.2 0 0);
   }
 
   .app-marker--draft {
