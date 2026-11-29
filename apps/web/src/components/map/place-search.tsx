@@ -82,7 +82,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                         disabled={!isGeocodingAvailable}
                         placeholder={
                             isGeocodingAvailable
-                                ? "Search bars, shops, cafés..."
+                                ? "Search..."
                                 : "Place search unavailable"
                         }
                         aria-label="Search for a place"
