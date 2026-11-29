@@ -3,11 +3,17 @@ import { EventPanel } from "@/components/map/event-panel";
 import { CreatePotaDialog } from "@/components/map/create-pota-dialog";
 import { groupEventsByPlace, type PlaceGroup } from "@/components/map/group-events";
 import { PlacePanel } from "@/components/map/place-panel";
+import { PlaceSearch } from "@/components/map/place-search";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-auth";
 import { useEvents } from "@/hooks/use-events";
 import { isApiError, type Event, type Place } from "@/lib/api";
-import type { MapPoint } from "@/lib/map-config";
+import type { GeocodeResult } from "@/lib/geocoding";
+import {
+    DEFAULT_MAP_CENTER,
+    type MapFocusRequest,
+    type MapPoint,
+} from "@/lib/map-config";
 import { Loader2Icon, MapPinIcon, PlusIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react"
 
@@ -53,6 +59,12 @@ export function MapPage() {
     const [draftPoint, setDraftPoint] = useState<MapPoint | null>(null);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [newPotaPlace, setNewPotaPlace] = useState<Place | null>(null);
+    const [mapCenter, setMapCenter] = useState<MapPoint>(() => {
+        const [lat, lng] = DEFAULT_MAP_CENTER as [number, number];
+        return { lat, lng };
+    });
+    const [searchResult, setSearchResult] = useState<GeocodeResult | null>(null);
+    const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(null);
 
     const selectedGroup =
         selection?.kind === "place"
@@ -68,20 +80,39 @@ export function MapPage() {
         setDraftPoint(null);
     }
 
+    function clearSearch() {
+        setSearchResult(null);
+        setFocusRequest(null);
+    }
+
     function handleMapClick(point: MapPoint) {
         setSelection(null);
         setDraftPoint(point);
         setIsCreateOpen(false);
+        clearSearch();
+    }
+
+    function handleSelectSearchResult(result: GeocodeResult) {
+        setSelection(null);
+        setDraftPoint(null);
+        setIsCreateOpen(false);
+        setSearchResult(result);
+        setFocusRequest((current) => ({
+            point: { lat: result.lat, lng: result.lng },
+            nonce: (current?.nonce ?? 0) + 1,
+        }));
     }
 
     function handleSelectPlace(group: PlaceGroup) {
         setDraftPoint(null);
         setSelection({ kind: "place", placeId: group.place.id });
+        clearSearch();
     }
 
     function handleSelectEvent(event: Event) {
         setDraftPoint(null);
         setSelection({ kind: "event", eventId: event.id });
+        clearSearch();
     }
 
     function handleBackToPlace(event: Event) {
@@ -97,10 +128,21 @@ export function MapPage() {
                 groups={groups}
                 orphans={orphans}
                 draftPoint={draftPoint}
+                searchResult={searchResult}
+                focusRequest={focusRequest}
                 onMapClick={handleMapClick}
+                onCenterChange={setMapCenter}
                 onSelectPlace={handleSelectPlace}
                 onSelectEvent={handleSelectEvent}
                 />
+
+            <div className={selection ? "hidden lg:block" : undefined}>
+                <PlaceSearch
+                    center={mapCenter}
+                    onSelect={handleSelectSearchResult}
+                    onClear={clearSearch}
+                />
+            </div>
 
             {draftPoint && !isCreateOpen && !selection ? (
                 <div className="pointer-events-none absolute inset-x-0 bottom-6 z-[1000] flex justify-center px-4">
