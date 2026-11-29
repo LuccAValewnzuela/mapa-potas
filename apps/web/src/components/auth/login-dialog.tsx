@@ -100,7 +100,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
                         <Button type="button" variant="outline" onClick={close}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={login.isPending}>
+                        <Button type="submit" variant="accent" disabled={login.isPending}>
                             {login.isPending ? "Logging in..." : "Log in"}
                         </Button>
                     </DialogFooter>

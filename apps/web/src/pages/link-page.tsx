@@ -38,7 +38,7 @@ export function LinkPage() {
 
   return (
     <div className="flex h-full justify-center overflow-auto p-4">
-      <Card className="h-fit w-full max-w-lg">
+      <Card className="h-fit w-full max-w-lg bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
         <CardHeader>
           <CardTitle>Link your account</CardTitle>
           <CardDescription>
@@ -71,7 +71,7 @@ export function LinkPage() {
                     onClick={() => setSelectedId(user.id)}
                     className={cn(
                       "rounded-lg border p-3 text-left transition-colors hover:bg-muted/50",
-                      selectedId === user.id && "border-primary bg-primary/5",
+                      selectedId === user.id && "border-marker-border bg-marker-soft",
                     )}
                   >
                     <span className="block font-medium">@{user.username}</span>
@@ -82,7 +82,7 @@ export function LinkPage() {
                 ))}
               </div>
               {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
-              <Button type="submit" disabled={!selectedId || link.isPending}>
+              <Button type="submit" variant="accent" disabled={!selectedId || link.isPending}>
                 {link.isPending ? "Linking..." : "Link account"}
               </Button>
             </form>

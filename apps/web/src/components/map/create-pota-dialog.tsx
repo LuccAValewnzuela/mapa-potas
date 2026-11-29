@@ -167,7 +167,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                         <p className="text-sm text-muted-foreground">
                             You need to be logged in to create a pota.
                         </p>
-                        <Button type="button" onClick={openLoginDialog}>
+                        <Button type="button" variant="accent" onClick={openLoginDialog}>
                             Log in
                         </Button>
                     </div>
@@ -266,7 +266,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isSubmitting}>
+                            <Button type="submit" variant="accent" disabled={isSubmitting}>
                                 {isSubmitting ? "Creating..." : "Create pota"}
                             </Button>
                         </DialogFooter>

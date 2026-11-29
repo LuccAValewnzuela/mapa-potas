@@ -69,7 +69,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
             )}
         >
             <div className="pointer-events-auto w-full max-w-sm sm:w-80 lg:w-96">
-                <div className="app-surface flex items-center gap-2 rounded-lg px-2.5 py-1 shadow-none">
+                <div className="app-surface flex items-center gap-2 rounded-xl px-2.5 py-1 shadow-none focus-within:ring-2 focus-within:ring-marker/40">
                     <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     <Input
                         type="search"
@@ -109,7 +109,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                 </div>
 
                 {isTyping ? (
-                    <div className="app-surface mt-1 overflow-hidden rounded-lg">
+                    <div className="app-surface mt-1 overflow-hidden rounded-xl">
                         {search.error ? (
                             <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
                                 <span className="text-muted-foreground">
@@ -146,7 +146,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                                         onClick={() => select(result)}
                                         className={cn(
                                             "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm",
-                                            index === activeIndex && "bg-accent text-accent-foreground",
+                                            index === activeIndex && "bg-marker-soft text-foreground",
                                         )}
                                     >
                                         <SearchIcon

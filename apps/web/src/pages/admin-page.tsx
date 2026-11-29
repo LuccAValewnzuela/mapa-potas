@@ -48,7 +48,7 @@ export function AdminPage() {
   return (
     <div className="h-full overflow-auto p-4">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <Card>
+        <Card className="bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
           <CardHeader>
             <CardTitle>Pending users</CardTitle>
             <CardDescription>
@@ -71,7 +71,7 @@ export function AdminPage() {
                   </p>
                 ) : null}
               </div>
-              <Button type="submit" disabled={createPlaceholder.isPending}>
+              <Button type="submit" variant="accent" disabled={createPlaceholder.isPending}>
                 {createPlaceholder.isPending ? "Creating..." : "Create pending user"}
               </Button>
             </form>
@@ -80,7 +80,7 @@ export function AdminPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
           <CardHeader>
             <CardTitle>Placeholders</CardTitle>
             <CardDescription>

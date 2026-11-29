@@ -102,7 +102,7 @@ function CommentComposer({
                 </p>
             ) : null}
             <div className="flex items-center gap-2">
-                <Button type="submit" size="xs" disabled={createComment.isPending}>
+                <Button type="submit" variant="accent" size="xs" disabled={createComment.isPending}>
                     {createComment.isPending ? (
                         <>
                             <Loader2Icon className="animate-spin" />

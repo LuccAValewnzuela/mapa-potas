@@ -5,7 +5,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -50,12 +49,14 @@ export function ProfilePage() {
                 <CardTitle className="truncate">{user.displayName}</CardTitle>
                 <CardDescription>@{user.username}</CardDescription>
               </div>
-              <span className="text-2xl font-bold tabular-nums">#{rank} / {ranking.data?.length}</span>
+              <span className="rounded-full border border-marker-border/50 bg-marker-soft px-2.5 py-1 text-sm font-semibold tabular-nums">
+                #{rank} / {ranking.data?.length}
+              </span>
               <div className="flex shrink-0 gap-2">
                 <Badge variant={user.role === "admin" ? "default" : "secondary"}>
                   {user.role}
                 </Badge>
-                <Badge variant={user.status === "active" ? "outline" : "secondary"}>
+                <Badge variant={user.status === "active" ? "accent" : "secondary"}>
                   {user.status}
                 </Badge>
               </div>
