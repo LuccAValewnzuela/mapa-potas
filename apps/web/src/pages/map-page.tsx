@@ -5,7 +5,6 @@ import { groupEventsByPlace, type PlaceGroup } from "@/components/map/group-even
 import { PlacePanel } from "@/components/map/place-panel";
 import { PlaceSearch } from "@/components/map/place-search";
 import { Button } from "@/components/ui/button";
-import { useMe } from "@/hooks/use-auth";
 import { useEvents } from "@/hooks/use-events";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { isApiError, type Event, type Place } from "@/lib/api";
@@ -46,11 +45,7 @@ function MapNotice({ children, icon, role, action} : MapNoticeProps) {
 
 
 export function MapPage() {
-    const meQuery = useMe();
-    const me = meQuery.data;
-    const isAdmin = Boolean(me && me.role === "admin" && me.status === "active");
-    const eventQuery = useMemo(() => (isAdmin ? { includeInactive: true } : {}), [isAdmin]);
-    const eventsQuery = useEvents(eventQuery);
+    const eventsQuery = useEvents();
     const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
     const userLocation = useUserLocation();
 

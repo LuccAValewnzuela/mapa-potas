@@ -9,28 +9,20 @@ import type { EventQuery } from "./models/event-query";
 import { EventsRepository } from "./repository";
 
 export class EventsService {
-  static async getEvents(query: EventQuery, actor?: SessionUser | null) {
-    if (query.includeInactive === true && !isActiveAdmin(actor)) {
-      throw new AppError(403, "forbidden", "Admin only");
-    }
+  static async getEvents(query: EventQuery) {
     return EventsRepository.getEvents(query);
   }
 
-  static async getEventById(id: string, options: { includeInactive?: boolean } = {}) {
+  static async getEventById(id: string) {
     const [event] = await EventsRepository.getEvents({
       id,
-      includeInactive: options.includeInactive === true,
     });
     if (!event) throw new AppError(404, "event_not_found", "Event not found");
     return event;
   }
 
-  static async getEventForActor(id: string, actor?: SessionUser | null) {
-    return EventsService.getEventById(id, { includeInactive: isActiveAdmin(actor) });
-  }
-
-  static async getEventDetail(id: string, actor?: SessionUser | null) {
-    const event = await EventsService.getEventForActor(id, actor);
+  static async getEventDetail(id: string) {
+    const event = await EventsService.getEventById(id);
     const [comments, photoIds, photos] = await Promise.all([
       EventsRepository.getCommentsByEventId(id),
       EventsRepository.getPhotoIdsByEventId(id),
@@ -50,7 +42,7 @@ export class EventsService {
     try {
       const result = await EventsRepository.createEvent(eventData);
       if (!result) throw new AppError(500, "internal_error", "Could not create event");
-      return EventsService.getEventForActor(result.id, actor);
+      return EventsService.getEventById(result.id);
     } catch(error) {
       if(isUniqueViolation(error)) throw new AppError(409, "event_exists", "The same user already has a pota");
       throw error;
@@ -91,8 +83,8 @@ export class EventsService {
     }
   }
 
-  static async createComment(commentData: CreateCommentInput, actor: SessionUser) {
-    await EventsService.getEventForActor(commentData.eventId, actor);
+  static async createComment(commentData: CreateCommentInput) {
+    await EventsService.getEventById(commentData.eventId);
 
     if (commentData.parentId) {
       const parent = await EventsRepository.getCommentById(commentData.parentId);
