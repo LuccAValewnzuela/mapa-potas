@@ -1,6 +1,6 @@
 import { useMe, useLogout } from "@/hooks/use-auth";
 import { UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useLoginDialog } from "../auth/login-dialog-context";
 import { UserAvatar } from "../user-avatar";
 import { Button } from "../ui/button";
@@ -29,7 +29,9 @@ export function AppHeader() {
             <div className="flex min-w-0 items-center gap-2.5">
                 <img src="/favicon.png" alt="" aria-hidden className="object-contain size-6 sm:size-7" />
                 <h1 className="truncate text-lg font-semibold tracking-tight sm:text-xl">
-                    {APP_TITLE}
+                    <Link to="/">
+                        {APP_TITLE}
+                    </Link>
                 </h1>
             </div>
 

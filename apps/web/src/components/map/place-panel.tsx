@@ -24,6 +24,7 @@ export function PlacePanel({ group, onClose, onSelectEvent, onCreatePota }: Plac
         >
             <Button
                 type="button"
+                variant="accent"
                 size="sm"
                 className="mb-3 w-full"
                 onClick={() => onCreatePota(group.place)}

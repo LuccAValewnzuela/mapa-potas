@@ -7,6 +7,7 @@ import { PlaceSearch } from "@/components/map/place-search";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-auth";
 import { useEvents } from "@/hooks/use-events";
+import { useUserLocation } from "@/hooks/use-user-location";
 import { isApiError, type Event, type Place } from "@/lib/api";
 import type { GeocodeResult } from "@/lib/geocoding";
 import {
@@ -51,6 +52,7 @@ export function MapPage() {
     const eventQuery = useMemo(() => (isAdmin ? { includeInactive: true } : {}), [isAdmin]);
     const eventsQuery = useEvents(eventQuery);
     const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
+    const userLocation = useUserLocation();
 
     const errorMessage = isApiError(eventsQuery.error) ? eventsQuery.error.message : "Could not load events";
 
@@ -130,6 +132,7 @@ export function MapPage() {
                 draftPoint={draftPoint}
                 searchResult={searchResult}
                 focusRequest={focusRequest}
+                userLocation={userLocation}
                 onMapClick={handleMapClick}
                 onCenterChange={setMapCenter}
                 onSelectPlace={handleSelectPlace}
