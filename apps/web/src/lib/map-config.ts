@@ -8,6 +8,11 @@ export type MapPoint = {
     lng: number;
 };
 
+export type MapFocusRequest = {
+    point: MapPoint;
+    nonce: number;
+};
+
 export const DEFAULT_MAP_CENTER: LatLngExpression = [49.194944, 16.607556];
 export const DEFAULT_MAP_ZOOM = 12;
 
@@ -15,7 +20,7 @@ const OSM_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-const MAPTILER_API_KEY = import.meta.env.MAPTILER_API_KEY as string | undefined;
+export const MAPTILER_API_KEY = import.meta.env.MAPTILER_API_KEY as string | undefined;
 const MAPTILER_TILE_URL = `https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}.png?key=${MAPTILER_API_KEY}`;
 const MAPTILER_ATTRIBUTION =
   '<a href="https://www.maptiler.com/" target="_blank" rel="noreferrer"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" style="height:12px;vertical-align:middle" /></a>';
@@ -30,21 +35,27 @@ export const DRAFT_MARKER_ICON = new DivIcon({
     iconAnchor: [11, 11],
 });
 
-export const SOLO_MARKER_ICON = new DivIcon({
-    className: "app-marker-icon",
-    html: '<span class="app-marker app-marker--solo">1</span>',
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+export const EVENT_MARKER_ICON = new Icon({
+    iconUrl: "/pota-marker.png",
+    iconSize: [40, 40],
+    iconAnchor: [20, 37],
 });
 
 export function createPlaceMarkerIcon(count: number) {
     return new DivIcon({
         className: "app-marker-icon",
-        html: `<span class="app-marker">${count}</span>`,
+        html: `<span class="app-marker app-marker--group">${count}</span>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
     });
 }
+
+export const SEARCH_RESULT_MARKER_ICON = new DivIcon({
+    className: "app-marker-icon",
+    html: '<span class="app-marker app-marker--search"></span>',
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+});
 
 export function setupLeafletIcons() {
     const defaultIcon = new Icon({

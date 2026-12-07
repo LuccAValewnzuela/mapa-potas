@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/user-avatar";
 import { useMe } from "@/hooks/use-auth";
 import { useCreateComment, useDeleteComment } from "@/hooks/use-comments";
-import { isApiError, type Comment } from "@/lib/api";
+import { isApiError, userAvatarUrl, type Comment } from "@/lib/api";
 import { cn, formatEventDate } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -102,7 +102,7 @@ function CommentComposer({
                 </p>
             ) : null}
             <div className="flex items-center gap-2">
-                <Button type="submit" size="xs" disabled={createComment.isPending}>
+                <Button type="submit" variant="accent" size="xs" disabled={createComment.isPending}>
                     {createComment.isPending ? (
                         <>
                             <Loader2Icon className="animate-spin" />
@@ -155,6 +155,7 @@ function CommentItem({
         <div className={cn("flex gap-2 border-b border-border/50 pb-3", isReply && "pl-2")}>
             <UserAvatar
                 displayName={comment.displayName}
+                src={userAvatarUrl(comment.username, comment.avatarKey)}
                 className="size-6 text-[10px]"
             />
             <div className="min-w-0 flex-1">

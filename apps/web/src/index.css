@@ -39,6 +39,10 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-marker: var(--marker);
+    --color-marker-foreground: var(--marker-foreground);
+    --color-marker-soft: var(--marker-soft);
+    --color-marker-border: var(--marker-border);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -49,7 +53,11 @@
 }
 
 :root {
-    --background: oklch(0.985 0 0);
+    --marker: #fccd3d;
+    --marker-foreground: oklch(0.2 0 0);
+    --marker-soft: oklch(0.965 0.055 95);
+    --marker-border: #e7b52c;
+    --background: oklch(0.985 0.008 95);
     --foreground: oklch(0.2 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.2 0 0);
@@ -57,30 +65,30 @@
     --popover-foreground: oklch(0.2 0 0);
     --primary: oklch(0.21 0 0);
     --primary-foreground: oklch(0.99 0 0);
-    --secondary: oklch(0.965 0 0);
+    --secondary: oklch(0.965 0.008 95);
     --secondary-foreground: oklch(0.21 0 0);
-    --muted: oklch(0.965 0 0);
-    --muted-foreground: oklch(0.55 0 0);
-    --accent: oklch(0.955 0 0);
+    --muted: oklch(0.965 0.008 95);
+    --muted-foreground: oklch(0.53 0.01 90);
+    --accent: var(--marker-soft);
     --accent-foreground: oklch(0.21 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.916 0 0);
-    --input: oklch(0.916 0 0);
-    --ring: oklch(0.7 0 0);
-    --chart-1: oklch(0.577 0.245 27.325);
-    --chart-2: oklch(0.7 0 0);
+    --border: oklch(0.916 0.008 90);
+    --input: oklch(0.916 0.008 90);
+    --ring: oklch(0.65 0.06 90);
+    --chart-1: #fccd3d;
+    --chart-2: oklch(0.7 0.02 90);
     --chart-3: oklch(0.45 0 0);
-    --chart-4: oklch(0.75 0 0);
+    --chart-4: oklch(0.85 0.1 95);
     --chart-5: oklch(0.3 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
+    --radius: 0.75rem;
+    --sidebar: oklch(0.985 0.008 95);
     --sidebar-foreground: oklch(0.2 0 0);
     --sidebar-primary: oklch(0.21 0 0);
     --sidebar-primary-foreground: oklch(0.99 0 0);
-    --sidebar-accent: oklch(0.955 0 0);
+    --sidebar-accent: var(--marker-soft);
     --sidebar-accent-foreground: oklch(0.21 0 0);
-    --sidebar-border: oklch(0.916 0 0);
-    --sidebar-ring: oklch(0.7 0 0);
+    --sidebar-border: oklch(0.916 0.008 90);
+    --sidebar-ring: oklch(0.65 0.06 90);
 }
 
 @layer base {
@@ -99,7 +107,9 @@
   .app-surface {
     background-color: var(--card);
     border: 1px solid var(--border);
-    box-shadow: 0 10px 30px -14px oklch(0 0 0 / 0.25);
+    box-shadow:
+      0 1px 2px oklch(0.2 0 0 / 0.04),
+      0 14px 32px -20px oklch(0.2 0 0 / 0.3);
   }
 
   .app-marker-icon {
@@ -117,17 +127,18 @@
     border-radius: 9999px;
     background: var(--foreground);
     box-shadow:
-      0 0 0 4px oklch(0.2 0 0 / 0.12),
-      0 3px 8px oklch(0 0 0 / 0.25);
-    color: var(--background);
+      0 0 0 4px oklch(0.2 0 0 / 0.1),
+      0 4px 10px oklch(0.2 0 0 / 0.24);
+    color: var(--card);
     font-family: var(--font-sans);
     font-size: 0.8rem;
     font-weight: 700;
     line-height: 1;
   }
 
-  .app-marker--solo {
-    background: var(--muted-foreground);
+  .app-marker--group {
+    background: var(--marker);
+    color: var(--marker-foreground);
   }
 
   .app-marker--draft {
@@ -140,11 +151,29 @@
     font-size: 1rem;
   }
 
+  .app-marker--search {
+    width: 26px;
+    height: 26px;
+    background: var(--primary);
+    box-shadow:
+      0 0 0 5px oklch(0.86 0.15 92 / 0.28),
+      0 4px 10px oklch(0.2 0 0 / 0.24);
+    color: var(--primary-foreground);
+  }
+
+  .app-marker--search::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+
   .polaroid-frame {
     padding: 8px 8px 22px;
-    border: 1px solid oklch(0.92 0 0);
-    background: oklch(1 0 0);
-    box-shadow: 0 4px 14px oklch(0 0 0 / 0.14);
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 4px 14px oklch(0.2 0 0 / 0.12);
   }
 
   .polaroid-frame img {
@@ -155,11 +184,11 @@
   }
 
   .polaroid-grid > *:nth-child(3n + 1) {
-    transform: rotate(-2deg);
+    transform: rotate(-1deg);
   }
 
   .polaroid-grid > *:nth-child(3n + 2) {
-    transform: rotate(1.5deg);
+    transform: rotate(0.75deg);
   }
 
   .polaroid-grid > *:hover {
@@ -174,7 +203,7 @@
 }
 
 .leaflet-control-attribution {
-  background: oklch(1 0 0 / 0.85) !important;
+  background: oklch(1 0 0 / 0.88) !important;
   color: var(--muted-foreground);
   font-size: 10px;
 }
@@ -187,4 +216,6 @@
   color: var(--foreground) !important;
   background: var(--card) !important;
   border-color: var(--border) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px oklch(0.2 0 0 / 0.08);
 }

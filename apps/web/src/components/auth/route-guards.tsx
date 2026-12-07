@@ -19,6 +19,14 @@ export function RequireLinked({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+export function RequireUser({ children }: { children: ReactNode }) {
+    const me = useMe();
+    if (me.isPending) return <CheckingSession />;
+    if (!me.data) return <Navigate to="/register" replace />;
+    if (me.data.needsLink) return <Navigate to="/link" replace />;
+    return <>{children}</>;
+}
+
 export function RequireSetup({ children }: { children: ReactNode }) {
   const me = useMe();
   if (me.isPending) return <CheckingSession />;

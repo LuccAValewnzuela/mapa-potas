@@ -29,6 +29,13 @@ export function photoUrl(photoId: string) {
   return apiUrl(`/photos/${encodeURIComponent(photoId)}`);
 }
 
+export function userAvatarUrl(username: string, avatarKey: string | null) {
+  if (!avatarKey) return null;
+  return apiUrl(
+    `/users/${encodeURIComponent(username)}/avatar${toQueryString({ v: avatarKey })}`,
+  );
+}
+
 export function toQueryString(params: Record<string, QueryValue>) {
   const search = new URLSearchParams();
 

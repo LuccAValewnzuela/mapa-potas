@@ -1,22 +1,17 @@
 import { z } from "zod";
+import {
+  IMAGE_UPLOAD_EXTENSIONS,
+  IMAGE_UPLOAD_MIME_TYPES,
+  MAX_IMAGE_UPLOAD_BYTES,
+} from "../../../lib/image-upload";
 
-export const PHOTO_UPLOAD_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-] as const;
+export const PHOTO_UPLOAD_MIME_TYPES = IMAGE_UPLOAD_MIME_TYPES;
 
 export type PhotoUploadMimeType = (typeof PHOTO_UPLOAD_MIME_TYPES)[number];
 
-export const MAX_PHOTO_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_PHOTO_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 
-export const PHOTO_UPLOAD_EXTENSIONS: Record<PhotoUploadMimeType, string> = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-};
+export const PHOTO_UPLOAD_EXTENSIONS: Record<PhotoUploadMimeType, string> = IMAGE_UPLOAD_EXTENSIONS;
 
 export const createPhotoUploadUrlSchema = z.object({
   contentType: z.enum(PHOTO_UPLOAD_MIME_TYPES),

@@ -15,13 +15,13 @@ import { EventsService } from "./service";
 export class EventsController {
   static async getEvents(c: Context<AuthEnv>) {
     const query = eventQuerySchema.parse(c.req.query());
-    const events = await EventsService.getEvents(query, c.get("user"));
+    const events = await EventsService.getEvents(query);
     return c.json(events.map(EventsController.toEventDto));
   }
 
   static async getEventById(c: Context<AuthEnv>) {
     const id = eventIdSchema.parse(c.req.param("id"));
-    const event = await EventsService.getEventDetail(id, c.get("user"));
+    const event = await EventsService.getEventDetail(id);
     return c.json(EventsController.toEventDetailDto(event));
   }
 
@@ -64,8 +64,7 @@ export class EventsController {
         userId: actor.id,
         parentId: dto.parentId ?? null,
         body: dto.body,
-      },
-      actor,
+      }
     );
 
     return c.json(EventsController.toCommentDto(comment), 201);

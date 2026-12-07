@@ -21,8 +21,8 @@ export function PanelShell({ title, subtitle, onClose, onBack, children }: Panel
     }, [onClose]);
 
     return (
-        <aside className="app-surface absolute inset-y-3 right-3 z-[1000] flex w-[calc(100%-1.5rem)] animate-in flex-col rounded-lg slide-in-from-right-4 duration-200 sm:inset-y-4 sm:right-4 sm:max-w-sm">
-            <header className="flex shrink-0 items-start gap-2 border-b p-4">
+        <aside className="app-surface absolute inset-y-3 right-3 z-[1000] flex w-[calc(100%-1.5rem)] animate-in flex-col overflow-hidden rounded-xl slide-in-from-right-4 duration-200 sm:inset-y-4 sm:right-4 sm:max-w-sm">
+            <header className="relative flex shrink-0 items-start gap-2 border-b bg-card/60 p-4">
                 {onBack ? (
                     <Button type="button" variant="ghost" size="icon" onClick={onBack} aria-label="Back">
                         <ArrowLeftIcon />

@@ -55,7 +55,7 @@ export function RegisterPage() {
 
   return (
     <div className="flex h-full items-center justify-center overflow-auto p-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
         <CardHeader>
           <CardTitle>Create account</CardTitle>
           <CardDescription>
@@ -94,7 +94,7 @@ export function RegisterPage() {
               ) : null}
             </div>
             {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
-            <Button type="submit" disabled={register.isPending}>
+            <Button type="submit" variant="accent" disabled={register.isPending}>
               {register.isPending ? "Creating..." : "Create account"}
             </Button>
             <Button type="button" variant="link" onClick={openLoginDialog}>

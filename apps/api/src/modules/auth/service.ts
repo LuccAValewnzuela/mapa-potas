@@ -83,6 +83,7 @@ export class AuthService {
     id: string;
     username: string;
     displayName: string;
+    avatarKey: string | null;
     status: User["status"];
     role: User["role"];
     createdAt: Date;
@@ -91,6 +92,7 @@ export class AuthService {
       id: user.id,
       username: user.username,
       displayName: user.displayName,
+      avatarKey: user.avatarKey,
       status: user.status,
       role: user.role,
       createdAt: user.createdAt,
