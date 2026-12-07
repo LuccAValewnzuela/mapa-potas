@@ -4,7 +4,7 @@ export const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9_]{3,20}$/, "Username must be 3-20 characters: a-z, 0-9, _");
+  .regex(/^[a-z0-9_ñ]{3,20}$/i, "Username must be 3-20 characters: a-z, 0-9, _");
 
 export const passwordSchema = z.string().min(8, "Password must be at least 8 characters").max(128);
 
