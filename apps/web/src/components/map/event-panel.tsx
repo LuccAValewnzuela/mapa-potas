@@ -24,6 +24,7 @@ import { Button, buttonVariants } from "../ui/button";
 import { UserAvatar } from "../user-avatar";
 import { CommentSection } from "./comment-section";
 import { PanelShell } from "./panel-shell";
+import { useDeleteEvent } from "@/hooks/use-events";
 
 type EventPanelProps = {
     event: Event;
@@ -40,6 +41,7 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
     const detailQuery = useEventsDetail(event.id);
     const uploadPhoto = useUploadPhoto(event.id);
     const deletePhoto = useDeletePhoto(event.id);
+    const deleteEvent = useDeleteEvent();
     const [uploadError, setUploadError] = useState<string | null>(null);
 
     const me = meQuery.data;
@@ -53,6 +55,13 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
             me && me.status === "active" && (isAdmin || photo.uploadedBy === me.id),
         );
     }
+
+    const canDeleteEvent = Boolean(me && me.status === "active" && (isAdmin || event.userId === me.id));
+
+    const onDelete = () => {
+        deleteEvent.mutate(event.id);
+        onClose();
+    };
 
     function handleFileChange(changeEvent: ChangeEvent<HTMLInputElement>) {
         const file = changeEvent.currentTarget.files?.[0];
@@ -98,9 +107,24 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
             onBack={onBack}
         >
             <div className="flex flex-col gap-6">
-                <div className="flex items-center gap-3">
-                    <UserAvatar displayName={event.displayName} />
-                    <p className="text-sm text-muted-foreground">@{event.username}</p>
+                <div className="flex justify-between">
+                    <div className="flex items-center gap-3">
+                        <UserAvatar displayName={event.displayName} />
+                        <p className="text-sm text-muted-foreground">@{event.username}</p>
+                    </div>
+
+                    {canDeleteEvent && (
+                        <Button 
+                            type="button"
+                            variant="destructive"
+                            onClick={onDelete}
+                            disabled={deleteEvent.isPending}
+                            aria-label="Delete event"
+                        >
+                            <Trash2Icon />
+                            Delete pota
+                        </Button>
+                    )}
                 </div>
 
                 <section>

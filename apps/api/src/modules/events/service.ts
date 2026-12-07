@@ -67,7 +67,7 @@ export class EventsService {
 
   static async deleteEvent(eventId: string, actor: SessionUser) {
     const event = await EventsService.getEventById(eventId);
-    if (event.userId !== actor.id) {
+    if (event.userId !== actor.id && actor.role !== "admin") {
       throw new AppError(403, "forbidden", "You can only delete your own events");
     }
 

@@ -59,7 +59,6 @@ export const eventsApi = {
   create: (input: CreateEventInput) => api.post<Event>("/events", input),
   update: (id: string, input: UpdateEventInput) =>
     api.patch<Event>(`/events/${encodeURIComponent(id)}`, input),
-  remove: (id: string) => api.delete(`/events/${encodeURIComponent(id)}`),
   createComment: (eventId: string, input: CreateCommentInput) =>
     api.post<Comment>(
       `/events/${encodeURIComponent(eventId)}/comments`,
@@ -67,6 +66,7 @@ export const eventsApi = {
     ),
   deleteComment: (id: string) =>
     api.delete(`/comments/${encodeURIComponent(id)}`),
+  deleteEvent: (id: string) => api.delete(`/events/${encodeURIComponent(id)}`),
 };
 
 export const placesApi = {
