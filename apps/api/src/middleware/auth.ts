@@ -23,10 +23,11 @@ async function findSessionUser(c: Context): Promise<SessionUser | null> {
   }
 
   return {
-    id: row.id,
-    username: row.username,
-    displayName: row.displayName,
-    status: row.status,
+      id: row.id,
+      username: row.username,
+      displayName: row.displayName,
+      avatarKey: row.avatarKey,
+      status: row.status,
     role: row.role,
     createdAt: row.createdAt,
     needsLink: row.status === "pending",

@@ -1,5 +1,5 @@
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
-import type { Event, Place } from "@/lib/api";
+import { userAvatarUrl, type Event, type Place } from "@/lib/api";
 import { formatEventDate } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { UserAvatar } from "../user-avatar";
@@ -41,7 +41,10 @@ export function PlacePanel({ group, onClose, onSelectEvent, onCreatePota }: Plac
                             onClick={() => onSelectEvent(event)}
                             className="flex w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
-                            <UserAvatar displayName={event.displayName} />
+                            <UserAvatar
+                                displayName={event.displayName}
+                                src={userAvatarUrl(event.username, event.avatarKey)}
+                            />
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-medium">
                                     {event.displayName}

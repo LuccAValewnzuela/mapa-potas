@@ -6,6 +6,7 @@ export type AuthUser = {
   id: string;
   username: string;
   displayName: string;
+  avatarKey: string | null;
   status: UserStatus;
   role: UserRole;
   createdAt: string;

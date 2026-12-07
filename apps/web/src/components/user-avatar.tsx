@@ -2,6 +2,8 @@ import { cn } from "@/lib/utils";
 
 type UserAvatarProps = {
     displayName: string;
+    src?: string | null;
+    alt?: string;
     className?: string;
 };
 
@@ -14,7 +16,22 @@ function initials(displayName: string) {
         .join("");
 }
 
-export function UserAvatar({ displayName, className }: UserAvatarProps) {
+export function UserAvatar({ displayName, src, alt, className }: UserAvatarProps) {
+    if (src) {
+        return (
+            <img
+                src={src}
+                alt={alt ?? ""}
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                    "size-8 shrink-0 rounded-full object-cover",
+                    className,
+                )}
+            />
+        );
+    }
+
     return (
         <span
             aria-hidden="true"

@@ -21,6 +21,10 @@ export class EventsService {
     return event;
   }
 
+  static async getEventForActor(id: string, _actor?: SessionUser | null) {
+    return EventsService.getEventById(id);
+  }
+
   static async getEventDetail(id: string) {
     const event = await EventsService.getEventById(id);
     const [comments, photoIds, photos] = await Promise.all([

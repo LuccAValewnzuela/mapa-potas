@@ -1,4 +1,5 @@
 import { useMe, useLogout } from "@/hooks/use-auth";
+import { userAvatarUrl } from "@/lib/api";
 import { UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLoginDialog } from "../auth/login-dialog-context";
@@ -41,6 +42,7 @@ export function AppHeader() {
                         <Button variant="ghost" size="sm" className="gap-2">
                             <UserAvatar
                                 displayName={user.displayName}
+                                src={userAvatarUrl(user.username, user.avatarKey)}
                                 className="size-6 text-[0.6rem]"
                             />
                             <span className="hidden max-w-32 truncate sm:inline">

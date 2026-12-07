@@ -60,4 +60,13 @@ export class UsersRepository {
       .returning(userColumns);
     return user;
   }
+
+  static async updateAvatar(id: string, avatarKey: string | null) {
+    const [user] = await db
+      .update(users)
+      .set({ avatarKey })
+      .where(eq(users.id, id))
+      .returning(userColumns);
+    return user;
+  }
 }

@@ -43,6 +43,33 @@ export const usersApi = {
     api.post<User>(`/admin/users/${encodeURIComponent(id)}/approve`),
   reject: (id: string) =>
     api.post<User>(`/admin/users/${encodeURIComponent(id)}/reject`),
+  uploadAvatar: async (file: File) => {
+    const upload = await api.post<PhotoUploadUrl>("/users/me/avatar/upload-url", {
+      contentType: file.type,
+      size: file.size,
+    });
+
+    if (upload.mode === "local") {
+      const body = new FormData();
+      body.append("photo", file);
+      return api.post<User>("/users/me/avatar", body);
+    }
+
+    const response = await fetch(upload.uploadUrl, {
+      method: "PUT",
+      headers: upload.headers,
+      body: file,
+    });
+    if (!response.ok) {
+      throw new ApiError(response.status, "upload_failed", "Could not upload avatar");
+    }
+
+    return api.post<User>("/users/me/avatar/complete", {
+      storageKey: upload.storageKey,
+      contentType: file.type,
+    });
+  },
+  removeAvatar: () => api.delete("/users/me/avatar"),
 };
 
 export const eventsApi = {

@@ -128,6 +128,7 @@ export class AuthRepository {
         id: users.id,
         username: users.username,
         displayName: users.displayName,
+        avatarKey: users.avatarKey,
         status: users.status,
         role: users.role,
         createdAt: users.createdAt,

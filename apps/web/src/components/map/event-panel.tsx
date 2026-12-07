@@ -7,6 +7,7 @@ import {
     MAX_PHOTO_UPLOAD_BYTES,
     PHOTO_ACCEPT_ATTRIBUTE,
     photoUrl,
+    userAvatarUrl,
     type Event,
     type Photo,
 } from "@/lib/api";
@@ -109,7 +110,10 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
             <div className="flex flex-col gap-6">
                 <div className="flex justify-between">
                     <div className="flex items-center gap-3">
-                        <UserAvatar displayName={event.displayName} />
+                        <UserAvatar
+                            displayName={event.displayName}
+                            src={userAvatarUrl(event.username, event.avatarKey)}
+                        />
                         <p className="text-sm text-muted-foreground">@{event.username}</p>
                     </div>
 

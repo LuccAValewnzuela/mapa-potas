@@ -62,6 +62,7 @@ export class AuthController {
     id: string;
     username: string;
     displayName: string;
+    avatarKey: string | null;
     status: AuthUserDto["status"];
     role: AuthUserDto["role"];
     createdAt: Date;
@@ -71,6 +72,7 @@ export class AuthController {
       id: user.id,
       username: user.username,
       displayName: user.displayName,
+      avatarKey: user.avatarKey,
       status: user.status,
       role: user.role,
       createdAt: user.createdAt,
