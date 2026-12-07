@@ -21,7 +21,7 @@ const registerSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9_]{3,20}$/, "Use 3-20 lowercase letters, numbers, or _"),
+    .regex(/^[a-z0-9_ñ]{3,20}$/i, "Use 3-20 characters: letters, numbers, _"),
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
 
