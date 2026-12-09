@@ -81,7 +81,7 @@ export async function searchPlaces(
 
     const response = await fetch(url, { signal });
     if (!response.ok) {
-        throw new Error(`Place search is unavailable (${response.status})`);
+        throw new Error(`La búsqueda de lugares no está disponible (${response.status})`);
     }
 
     const payload: unknown = await response.json();

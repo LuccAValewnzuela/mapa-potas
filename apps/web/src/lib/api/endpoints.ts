@@ -61,7 +61,7 @@ export const usersApi = {
       body: file,
     });
     if (!response.ok) {
-      throw new ApiError(response.status, "upload_failed", "Could not upload avatar");
+      throw new ApiError(response.status, "upload_failed", "No se pudo subir el avatar");
     }
 
     return api.post<User>("/users/me/avatar/complete", {
@@ -120,7 +120,7 @@ export const photosApi = {
       body: file,
     });
     if (!response.ok) {
-      throw new ApiError(response.status, "upload_failed", "Could not upload photo");
+      throw new ApiError(response.status, "upload_failed", "No se pudo subir la foto");
     }
 
     return api.post<Photo>(`/events/${encodedEventId}/photos/complete`, {

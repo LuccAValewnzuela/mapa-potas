@@ -82,10 +82,10 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                         disabled={!isGeocodingAvailable}
                         placeholder={
                             isGeocodingAvailable
-                                ? "Search..."
-                                : "Place search unavailable"
+                                ? "Buscar..."
+                                : "Búsqueda de lugares no disponible"
                         }
-                        aria-label="Search for a place"
+                        aria-label="Buscar un lugar"
                         role="combobox"
                         aria-expanded={isTyping}
                         aria-controls={listId}
@@ -100,7 +100,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            aria-label="Clear search"
+                            aria-label="Limpiar búsqueda"
                             onClick={clear}
                         >
                             <XIcon />
@@ -113,7 +113,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                         {search.error ? (
                             <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
                                 <span className="text-muted-foreground">
-                                    Couldn't search places.
+                                    No se pudieron buscar lugares.
                                 </span>
                                 <Button
                                     type="button"
@@ -122,20 +122,20 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                                     onClick={() => void search.refetch()}
                                 >
                                     <RotateCcwIcon />
-                                    Retry
+                                    Reintentar
                                 </Button>
                             </div>
                         ) : search.isFetching && results.length === 0 ? (
                             <div className="flex items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground">
                                 <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
-                                Searching...
+                                Buscando...
                             </div>
                         ) : results.length === 0 ? (
                             <p className="px-3 py-2.5 text-sm text-muted-foreground">
-                                No places found.
+                                No se encontraron lugares.
                             </p>
                         ) : (
-                            <ul id={listId} role="listbox" aria-label="Places" className="max-h-72 overflow-y-auto p-1">
+                            <ul id={listId} role="listbox" aria-label="Lugares" className="max-h-72 overflow-y-auto p-1">
                                 {results.map((result, index) => (
                                     <li
                                         key={result.id}
@@ -166,7 +166,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                             </ul>
                         )}
                         <p className="border-t px-3 py-1.5 text-[0.7rem] text-muted-foreground">
-                            Powered by MapTiler
+                            Con tecnología de MapTiler
                         </p>
                     </div>
                 ) : null}

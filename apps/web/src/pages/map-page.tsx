@@ -49,7 +49,7 @@ export function MapPage() {
     const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
     const userLocation = useUserLocation();
 
-    const errorMessage = isApiError(eventsQuery.error) ? eventsQuery.error.message : "Could not load events";
+    const errorMessage = isApiError(eventsQuery.error) ? eventsQuery.error.message : "No se pudieron cargar las potas";
 
     const { groups, orphans } = useMemo(() => groupEventsByPlace(events), [events]);
     const [selection, setSelection] = useState<PanelSelection | null>(null);
@@ -147,17 +147,17 @@ export function MapPage() {
                     <div className="app-surface pointer-events-auto flex items-center gap-1 rounded-xl py-2 pr-2 pl-4">
                         <span className="mr-2 size-2.5 shrink-0 rounded-full border border-marker-border bg-marker" aria-hidden="true" />
                         <span className="mr-2 text-sm text-muted-foreground">
-                            Create a pota here?
+                            ¿Crear una pota aquí?
                         </span>
                         <Button type="button" variant="accent" size="sm" onClick={() => setIsCreateOpen(true)}>
                             <PlusIcon />
-                            Create pota
+                            Crear pota
                         </Button>
                         <Button
                             type="button"
                             size="icon-sm"
                             variant="ghost"
-                            aria-label="Cancel"
+                            aria-label="Cancelar"
                             onClick={clearDraft}
                         >
                             <XIcon />
@@ -204,7 +204,7 @@ export function MapPage() {
                 <MapNotice
                     role="status"
                     icon={<Loader2Icon className="size-4 animate-spin" />}>
-                        Loading events...
+                        Cargando potas...
                 </MapNotice>
             ) : null}
 
@@ -220,7 +220,7 @@ export function MapPage() {
                             onClick={() => void eventsQuery.refetch()}
                         >
                             <RotateCcwIcon />
-                            Retry
+                            Reintentar
                         </Button>
                     }
                 >
@@ -230,7 +230,7 @@ export function MapPage() {
 
             {eventsQuery.isSuccess && events.length === 0 ? (
                 <MapNotice role="status" icon={<MapPinIcon className="size-4" />}>
-                    No events to show yet.
+                    Aún no hay potas para mostrar.
                 </MapNotice>
             ) : null}
         </div>

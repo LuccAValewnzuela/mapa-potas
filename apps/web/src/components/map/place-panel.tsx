@@ -19,7 +19,7 @@ export function PlacePanel({ group, onClose, onSelectEvent, onCreatePota }: Plac
     return (
         <PanelShell
             title={group.place.name}
-            subtitle={`${group.events.length} ${group.events.length === 1 ? "pota" : "potas"} · ${people} ${people === 1 ? "person" : "people"}`}
+            subtitle={`${group.events.length} ${group.events.length === 1 ? "pota" : "potas"} · ${people} ${people === 1 ? "persona" : "personas"}`}
             onClose={onClose}
         >
             <Button
@@ -30,7 +30,7 @@ export function PlacePanel({ group, onClose, onSelectEvent, onCreatePota }: Plac
                 onClick={() => onCreatePota(group.place)}
             >
                 <PlusIcon />
-                New pota
+                Nueva pota
             </Button>
 
             <ul className="flex flex-col border-t border-border/60">

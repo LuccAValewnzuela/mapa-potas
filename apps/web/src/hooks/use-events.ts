@@ -20,10 +20,10 @@ export function useDeleteEvent() {
         mutationFn: (eventId: string) => eventsApi.deleteEvent(eventId),
         onSuccess: () => {
             invalidateEventQueries();
-            toast.success("Event deleted");
+            toast.success("Pota eliminada");
         },
         onError: (error) => {
-            toast.error(error instanceof Error ? error.message : "Could not delete event");
+            toast.error(error instanceof Error ? error.message : "No se pudo eliminar la pota");
         }
     });
 }

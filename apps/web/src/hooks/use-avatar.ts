@@ -22,10 +22,10 @@ export function useUploadAvatar() {
     onSuccess: (user) => {
       setCurrentAvatar(user.avatarKey);
       invalidateAvatars();
-      toast.success("Profile photo updated");
+      toast.success("Foto de perfil actualizada");
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not update profile photo");
+      toast.error(error instanceof Error ? error.message : "No se pudo actualizar la foto de perfil");
     },
   });
 }
@@ -36,10 +36,10 @@ export function useRemoveAvatar() {
     onSuccess: () => {
       setCurrentAvatar(null);
       invalidateAvatars();
-      toast.success("Profile photo removed");
+      toast.success("Foto de perfil eliminada");
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not remove profile photo");
+      toast.error(error instanceof Error ? error.message : "No se pudo eliminar la foto de perfil");
     },
   });
 }

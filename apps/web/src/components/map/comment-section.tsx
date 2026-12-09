@@ -22,8 +22,8 @@ const commentSchema = z.object({
     body: z
         .string()
         .trim()
-        .min(1, "Enter a comment")
-        .max(1000, "Comment must be 1000 characters or less"),
+        .min(1, "Escribe un comentario")
+        .max(1000, "El comentario debe tener 1000 caracteres o menos"),
 });
 
 type CommentValues = z.infer<typeof commentSchema>;
@@ -77,10 +77,10 @@ function CommentComposer({
                 parentId: parentId ?? null,
             });
             form.reset();
-            toast.success(parentId ? "Reply added" : "Comment added");
+            toast.success(parentId ? "Respuesta añadida" : "Comentario añadido");
             onSubmitted?.();
         } catch (error) {
-            setSubmitError(toErrorMessage(error, "Could not add comment"));
+            setSubmitError(toErrorMessage(error, "No se pudo añadir el comentario"));
         }
     }
 
@@ -106,7 +106,7 @@ function CommentComposer({
                     {createComment.isPending ? (
                         <>
                             <Loader2Icon className="animate-spin" />
-                            Posting...
+                            Publicando...
                         </>
                     ) : (
                         submitLabel
@@ -120,7 +120,7 @@ function CommentComposer({
                         onClick={onCancel}
                         disabled={createComment.isPending}
                     >
-                        Cancel
+                        Cancelar
                     </Button>
                 ) : null}
             </div>
@@ -181,11 +181,11 @@ function CommentItem({
                             onClick={onToggleReply}
                         >
                             {replyOpen ? (
-                                "Close reply"
+                                "Cerrar respuesta"
                             ) : (
                                 <>
                                     <MessageCircleIcon />
-                                    Reply
+                                    Responder
                                 </>
                             )}
                         </Button>
@@ -195,8 +195,8 @@ function CommentItem({
                             type="button"
                             size="icon-xs"
                             variant="destructive"
-                            title={isReply ? "Delete reply" : "Delete comment"}
-                            aria-label={isReply ? "Delete reply" : "Delete comment"}
+                            title={isReply ? "Eliminar respuesta" : "Eliminar comentario"}
+                            aria-label={isReply ? "Eliminar respuesta" : "Eliminar comentario"}
                             onClick={onDelete}
                             disabled={isDeleting}
                         >
@@ -244,15 +244,15 @@ export function CommentSection({
         deleteComment.mutate(comment.id, {
             onSuccess: () => {
                 const message = comment.parentId
-                    ? "Reply deleted"
+                    ? "Respuesta eliminada"
                     : repliesByParent.has(comment.id)
-                      ? "Comment and replies deleted"
-                      : "Comment deleted";
+                      ? "Comentario y respuestas eliminados"
+                      : "Comentario eliminado";
                 toast.success(message);
                 if (replyingToId === comment.id) setReplyingToId(null);
             },
             onError: (deleteError) => {
-                toast.error(toErrorMessage(deleteError, "Could not delete comment"));
+                toast.error(toErrorMessage(deleteError, "No se pudo eliminar el comentario"));
             },
         });
     }
@@ -265,7 +265,7 @@ export function CommentSection({
                 role="status"
             >
                 <Loader2Icon className="size-4 animate-spin" />
-                Loading comments...
+                Cargando comentarios...
             </p>
         );
     } else if (isError) {
@@ -274,7 +274,7 @@ export function CommentSection({
                 className="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
                 role="alert"
             >
-                <span>{toErrorMessage(error, "Could not load comments")}</span>
+                <span>{toErrorMessage(error, "No se pudieron cargar los comentarios")}</span>
                 <Button
                     type="button"
                     size="xs"
@@ -282,7 +282,7 @@ export function CommentSection({
                     onClick={onRetry}
                 >
                     <RotateCcwIcon />
-                    Retry
+                    Reintentar
                 </Button>
             </div>
         );
@@ -291,24 +291,24 @@ export function CommentSection({
             <>
                 {meQuery.isPending ? (
                     <p className="mt-2 text-sm text-muted-foreground">
-                        Checking your session...
+                        Comprobando tu sesión...
                     </p>
                 ) : canComment ? (
                     <div className="mt-2">
                         <CommentComposer
                             eventId={eventId}
-                            placeholder="Write a comment..."
-                            submitLabel="Post comment"
+                            placeholder="Escribe un comentario..."
+                            submitLabel="Publicar comentario"
                         />
                     </div>
                 ) : me ? (
                     <p className="mt-2 text-sm text-muted-foreground">
-                        Only active users can comment.
+                        Solo los usuarios activos pueden comentar.
                     </p>
                 ) : (
                     <div className="mt-2 flex flex-col gap-2">
                         <p className="text-sm text-muted-foreground">
-                            Log in to join the conversation.
+                            Inicia sesión para unirte a la conversación.
                         </p>
                         <Button
                             type="button"
@@ -316,14 +316,14 @@ export function CommentSection({
                             variant="outline"
                             onClick={openLoginDialog}
                         >
-                            Log in
+                            Iniciar sesión
                         </Button>
                     </div>
                 )}
 
                 {rootComments.length === 0 && orphanReplies.length === 0 ? (
                     <div className="mt-3 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                        No comments yet
+                        Aún no hay comentarios
                     </div>
                 ) : (
                     <div className="mt-3 flex flex-col gap-4">
@@ -347,8 +347,8 @@ export function CommentSection({
                                         <CommentComposer
                                             eventId={eventId}
                                             parentId={comment.id}
-                                            placeholder={`Reply to ${comment.displayName}...`}
-                                            submitLabel="Post reply"
+                                            placeholder={`Responde a ${comment.displayName}...`}
+                                            submitLabel="Publicar respuesta"
                                             autoFocus
                                             onCancel={() => setReplyingToId(null)}
                                             onSubmitted={() => setReplyingToId(null)}
@@ -393,7 +393,7 @@ export function CommentSection({
 
     return (
         <section>
-            <h3 className="text-sm font-semibold">Comments</h3>
+            <h3 className="text-sm font-semibold">Comentarios</h3>
             {content}
         </section>
     );

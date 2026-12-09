@@ -70,21 +70,21 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
         if (!file) return;
 
         if (!isSupportedPhotoType(file.type)) {
-            setUploadError("Choose a JPEG, PNG, WebP, or GIF image.");
+            setUploadError("Elige una imagen JPEG, PNG, WebP o GIF.");
             return;
         }
         if (file.size === 0) {
-            setUploadError("Photo is empty.");
+            setUploadError("La foto está vacía.");
             return;
         }
         if (file.size > MAX_PHOTO_UPLOAD_BYTES) {
-            setUploadError("Photo must be 10 MB or smaller.");
+            setUploadError("La foto debe pesar 10 MB o menos.");
             return;
         }
 
         setUploadError(null);
         uploadPhoto.mutate(file, {
-            onError: (error) => setUploadError(toErrorMessage(error, "Could not add photo")),
+            onError: (error) => setUploadError(toErrorMessage(error, "No se pudo añadir la foto")),
         });
     }
 
@@ -123,7 +123,7 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                             variant="destructive"
                             onClick={onDelete}
                             disabled={deleteEvent.isPending}
-                            aria-label="Delete event"
+                            aria-label="Eliminar pota"
                         >
                             <Trash2Icon />
                             Delete pota
@@ -132,19 +132,19 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                 </div>
 
                 <section>
-                    <h3 className="text-sm font-semibold">Note</h3>
+                    <h3 className="text-sm font-semibold">Nota</h3>
                     {event.note ? (
                         <p className="mt-2 border-l-2 border-border pl-4 text-sm leading-relaxed whitespace-pre-wrap">
                             {event.note}
                         </p>
                     ) : (
-                        <p className="mt-2 text-sm italic text-muted-foreground">No note</p>
+                        <p className="mt-2 text-sm italic text-muted-foreground">Sin nota</p>
                     )}
                 </section>
 
                 <section>
                     <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold">Photos</h3>
+                        <h3 className="text-sm font-semibold">Fotos</h3>
                         {canAddPhoto ? (
                             <label
                                 className={buttonVariants({
@@ -159,14 +159,14 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                                     className="sr-only"
                                     onChange={handleFileChange}
                                     disabled={uploadPhoto.isPending}
-                                    aria-label="Add photo"
+                                    aria-label="Añadir foto"
                                 />
                                 {uploadPhoto.isPending ? (
                                     <Loader2Icon className="animate-spin" />
                                 ) : (
                                     <PlusIcon />
                                 )}
-                                {uploadPhoto.isPending ? "Adding..." : "Add photo"}
+                                {uploadPhoto.isPending ? "Añadiendo..." : "Añadir foto"}
                             </label>
                         ) : null}
                     </div>
@@ -184,14 +184,14 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                                 role="status"
                             >
                                 <Loader2Icon className="size-4 animate-spin" />
-                                Loading photos...
+                                Cargando fotos...
                             </p>
                         ) : detailQuery.isError ? (
                             <div
                                 className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
                                 role="alert"
                             >
-                                <span>{toErrorMessage(detailQuery.error, "Could not load photos")}</span>
+                                <span>{toErrorMessage(detailQuery.error, "No se pudieron cargar las fotos")}</span>
                                 <Button
                                     type="button"
                                     size="xs"
@@ -199,13 +199,13 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                                     onClick={() => void detailQuery.refetch()}
                                 >
                                     <RotateCcwIcon />
-                                    Retry
+                                    Reintentar
                                 </Button>
                             </div>
                         ) : photos.length === 0 ? (
                             <div className="flex aspect-video flex-col items-center justify-center gap-1 rounded-md border border-dashed bg-muted text-muted-foreground">
                                 <ImageIcon className="size-5" />
-                                <span className="text-sm">No photos yet</span>
+                                <span className="text-sm">Aún no hay fotos</span>
                             </div>
                         ) : (
                             <div className="polaroid-grid mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -216,7 +216,7 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                                     >
                                         <img
                                             src={photoUrl(photo.id)}
-                                            alt="Pota photo"
+                                            alt="Foto de pota"
                                             loading="lazy"
                                             className="object-cover"
                                         />
@@ -226,7 +226,7 @@ export function EventPanel({ event, onClose, onBack }: EventPanelProps) {
                                                 size="icon-xs"
                                                 variant="destructive"
                                                 className="absolute top-1 right-1 opacity-80 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-                                                aria-label="Delete photo"
+                                                aria-label="Eliminar foto"
                                                 onClick={() => deletePhoto.mutate(photo.id)}
                                                 disabled={deletePhoto.isPending}
                                             >

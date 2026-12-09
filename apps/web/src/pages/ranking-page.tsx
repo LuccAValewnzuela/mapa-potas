@@ -10,8 +10,8 @@ import { useMemo } from "react";
 
 
 const sortRanking = (a: UserStats, b: UserStats) => {
-	if(a.total !== b.total) return a.total > b.total ? 1 : -1;
-	else if(a.lastEventAt && b.lastEventAt) return a.lastEventAt < b.lastEventAt ? 1 : -1;
+	if(a.total !== b.total) return a.total > b.total ? -1 : 1;
+	if(a.lastEventAt && b.lastEventAt) return a.lastEventAt < b.lastEventAt ? 1 : -1;
 	return 0;
 };
 
@@ -23,7 +23,7 @@ export function RankingPage() {
 
 	return (
 		<div className="flex h-full justify-center overflow-auto p-4 sm:p-6">
-			<Card className="mx-auto my-auto h-fit w-full max-w-lg bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
+			<Card className="mx-auto my-auto h-fit w-full max-w-lg ring-marker-border/30 lg:max-w-3xl">
 				<CardHeader className="text-center">
 					<CardTitle>Ranking</CardTitle>
 				</CardHeader>
@@ -31,20 +31,20 @@ export function RankingPage() {
 					{ranking.isPending ? (
 						<p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
 							<Loader2Icon className="size-4 animate-spin" />
-							Loading ranking...
+							Cargando ranking...
 						</p>
 					) : ranking.error?.message && rankingData.length === 0 ? (
 						<div className="flex flex-col items-center gap-3">
 							<p className="text-sm text-destructive">{ranking.error.message}</p>
 							<Button type="button" variant="outline" onClick={() => void ranking.refetch()}>
-								Retry
+								Reintentar
 							</Button>
 						</div>
 					) : rankingData.length === 0 ? (
 						<div className="flex flex-col items-center gap-3">
-							<p className="text-sm text-muted-foreground">No stats to show. Create new potas and then try again</p>
+							<p className="text-sm text-muted-foreground">No hay estadísticas para mostrar. Crea nuevas potas e inténtalo de nuevo</p>
 							<Button type="button" variant="outline" onClick={() => void ranking.refetch()}>
-								Retry
+								Reintentar
 							</Button>
 						</div>
 					) : (
@@ -54,21 +54,23 @@ export function RankingPage() {
 									const rank = index + 1;
 									const podium =
 										rank === 1
-											? { height: "h-28", label: "1st", tone: "bg-primary/15 ring-primary/30" }
+											? { height: "h-28", label: "1°", tone: "bg-marker/40 text-marker-foreground ring-marker-border/60" }
 											: rank === 2
-												? { height: "h-20", label: "2nd", tone: "bg-secondary ring-border" }
-												: { height: "h-16", label: "3rd", tone: "bg-secondary/70 ring-border/70" };
+												? { height: "h-20", label: "2°", tone: "bg-marker/20 ring-marker-border/40" }
+												: { height: "h-16", label: "3°", tone: "bg-marker/10 ring-marker-border/20" };
 									const isMe = user.id === me.data?.id;
+									const delay = (3 - rank) * 120;
 
 									return (
 										<div
 											key={user.id}
 											className={cn(
-												"flex w-1/3 max-w-[140px] flex-col items-center gap-2",
+												"flex w-1/3 max-w-[140px] flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both",
 												rank === 1 && "order-2",
 												rank === 2 && "order-1",
 												rank === 3 && "order-3",
 											)}
+											style={{ animationDelay: `${delay}ms` }}
 										>
 											<UserAvatar
 												displayName={user.displayName}
@@ -83,10 +85,11 @@ export function RankingPage() {
 											</div>
 											<div
 												className={cn(
-													"flex w-full items-end justify-center rounded-t-xl ring-1",
+													"flex w-full items-end justify-center rounded-t-xl ring-1 animate-podium-rise",
 													podium.height,
 													podium.tone,
 												)}
+												style={{ animationDelay: `${delay + 150}ms` }}
 											>
 												<span className="pb-2 text-sm font-semibold tabular-nums">{podium.label}</span>
 											</div>
@@ -101,7 +104,11 @@ export function RankingPage() {
 									const isMe = user.id === me.data?.id;
 
 									return (
-										<li key={user.id}>
+										<li
+											key={user.id}
+											className="animate-in fade-in slide-in-from-bottom-2 duration-400 fill-mode-both"
+											style={{ animationDelay: `${240 + index * 60}ms` }}
+										>
 											<div
 												className={cn(
 													"flex items-center justify-between gap-3 rounded-xl border px-3 py-2",
@@ -109,7 +116,7 @@ export function RankingPage() {
 												)}
 											>
 												<div className="flex min-w-0 items-center gap-3">
-													<span className="w-8 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">
+													<span className="w-8 shrink-0 text-sm font-semibold tabular-nums">
 														#{rank}
 													</span>
 													<UserAvatar

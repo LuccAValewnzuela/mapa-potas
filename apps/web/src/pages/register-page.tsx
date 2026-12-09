@@ -21,8 +21,8 @@ const registerSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9_ñ]{3,20}$/i, "Use 3-20 characters: letters, numbers, _"),
-  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+    .regex(/^[a-z0-9_ñ]{3,20}$/i, "Usa de 3 a 20 caracteres: letras, números, _"),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(128),
 });
 
 type RegisterValues = z.infer<typeof registerSchema>;
@@ -50,17 +50,17 @@ export function RegisterPage() {
   const errorMessage = register.error
     ? isApiError(register.error)
       ? register.error.message
-      : "Could not create the account"
+      : "No se pudo crear la cuenta"
     : null;
 
   return (
     <div className="flex h-full items-center justify-center overflow-auto p-4">
       <Card className="w-full max-w-sm bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
         <CardHeader>
-          <CardTitle>Create account</CardTitle>
+          <CardTitle>Crear cuenta</CardTitle>
           <CardDescription>
-            Pick a nick and password. Next you will link to a pending user created by an
-            administrator.
+            Elige un nick y una contraseña. A continuación vincularás la cuenta a un usuario
+            pendiente creado por un administrador.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -80,7 +80,7 @@ export function RegisterPage() {
               ) : null}
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="register-password">Password</Label>
+              <Label htmlFor="register-password">Contraseña</Label>
               <Input
                 id="register-password"
                 type="password"
@@ -95,10 +95,10 @@ export function RegisterPage() {
             </div>
             {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
             <Button type="submit" variant="accent" disabled={register.isPending}>
-              {register.isPending ? "Creating..." : "Create account"}
+              {register.isPending ? "Creando..." : "Crear cuenta"}
             </Button>
             <Button type="button" variant="link" onClick={openLoginDialog}>
-              Already have an account? Log in
+              ¿Ya tienes una cuenta? Inicia sesión
             </Button>
           </form>
         </CardContent>

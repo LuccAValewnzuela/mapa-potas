@@ -20,7 +20,7 @@ export function useCreatePlaceholder() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.linkable });
-      toast.success("Pending user created");
+      toast.success("Usuario pendiente creado");
     },
   });
 }

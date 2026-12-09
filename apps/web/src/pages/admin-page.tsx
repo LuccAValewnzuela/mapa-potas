@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAdminUsers, useCreatePlaceholder } from "@/hooks/use-admin-users";
 import { isApiError } from "@/lib/api";
+import { formatUserStatus } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ChevronLeftIcon,
@@ -30,7 +31,7 @@ const placeholderSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9_ñ]{3,20}$/i, "Use 3-20 characters: letters, numbers, _"),
+    .regex(/^[a-z0-9_ñ]{3,20}$/i, "Usa de 3 a 20 caracteres: letras, números, _"),
 });
 
 type PlaceholderValues = z.infer<typeof placeholderSchema>;
@@ -70,7 +71,7 @@ export function AdminPage() {
   const errorMessage = error
     ? isApiError(error)
       ? error.message
-      : "Could not load pending users"
+      : "No se pudieron cargar los usuarios pendientes"
     : null;
 
   return (
@@ -78,15 +79,15 @@ export function AdminPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         <Card className="bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
           <CardHeader>
-            <CardTitle>Pending users</CardTitle>
+            <CardTitle>Usuarios pendientes</CardTitle>
             <CardDescription>
-              Create a placeholder user for someone who has not linked an account yet.
+              Crea un usuario provisional para alguien que aún no ha vinculado una cuenta.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="admin-username">Username</Label>
+                <Label htmlFor="admin-username">Nombre de usuario</Label>
                 <Input
                   id="admin-username"
                   maxLength={20}
@@ -100,7 +101,7 @@ export function AdminPage() {
                 ) : null}
               </div>
               <Button type="submit" variant="accent" disabled={createPlaceholder.isPending}>
-                {createPlaceholder.isPending ? "Creating..." : "Create pending user"}
+                {createPlaceholder.isPending ? "Creando..." : "Crear usuario pendiente"}
               </Button>
             </form>
 
@@ -110,19 +111,19 @@ export function AdminPage() {
 
         <Card className="bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
           <CardHeader>
-            <CardTitle>Placeholders</CardTitle>
+            <CardTitle>Provisionales</CardTitle>
             <CardDescription>
-              Linked placeholders become active accounts.
+              Los provisionales vinculados se convierten en cuentas activas.
             </CardDescription>
           </CardHeader>
           <CardContent>
             {placeholders.isPending ? (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2Icon className="size-4 animate-spin" />
-                Loading placeholders...
+                Cargando provisionales...
               </p>
             ) : users.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No pending users yet.</p>
+              <p className="text-sm text-muted-foreground">Aún no hay usuarios pendientes.</p>
             ) : (
               <div className="flex flex-col gap-4">
                 <div className="relative">
@@ -134,8 +135,8 @@ export function AdminPage() {
                     type="search"
                     value={query}
                     onChange={(event) => handleSearchChange(event.target.value)}
-                    placeholder="Search placeholders..."
-                    aria-label="Search placeholders"
+                    placeholder="Buscar provisionales..."
+                    aria-label="Buscar provisionales"
                     className="pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
                   />
                   {query ? (
@@ -145,7 +146,7 @@ export function AdminPage() {
                       size="icon-xs"
                       className="absolute top-1/2 right-1 -translate-y-1/2"
                       onClick={() => handleSearchChange("")}
-                      aria-label="Clear search"
+                      aria-label="Limpiar búsqueda"
                     >
                       <XIcon />
                     </Button>
@@ -154,14 +155,14 @@ export function AdminPage() {
 
                 {filteredUsers.length === 0 ? (
                   <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                    <p>No placeholders match “{query.trim()}”.</p>
+                    <p>Ningún provisional coincide con “{query.trim()}”.</p>
                     <Button
                       type="button"
                       variant="link"
                       size="sm"
                       onClick={() => handleSearchChange("")}
                     >
-                      Clear search
+                      Limpiar búsqueda
                     </Button>
                   </div>
                 ) : (
@@ -174,11 +175,11 @@ export function AdminPage() {
                         <div className="min-w-0">
                           <p className="truncate font-medium">@{user.username}</p>
                           <p className="text-xs text-muted-foreground">
-                            Created {new Date(user.createdAt).toLocaleDateString()}
+                            Creado {new Date(user.createdAt).toLocaleDateString()}
                           </p>
                         </div>
                         <Badge variant={user.status === "pending" ? "secondary" : "outline"}>
-                          {user.status}
+                          {formatUserStatus(user.status)}
                         </Badge>
                       </li>
                     ))}
@@ -188,7 +189,7 @@ export function AdminPage() {
                 {filteredUsers.length > PAGE_SIZE ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">
-                      {filteredUsers.length} placeholders
+                      {filteredUsers.length} provisionales
                     </span>
                     <div className="flex items-center gap-2">
                       <Button
@@ -197,13 +198,13 @@ export function AdminPage() {
                         size="sm"
                         onClick={() => setPage(currentPage - 1)}
                         disabled={currentPage <= 1}
-                        aria-label="Previous page"
+                        aria-label="Página anterior"
                       >
                         <ChevronLeftIcon />
-                        Previous
+                        Anterior
                       </Button>
                       <span className="text-xs text-muted-foreground tabular-nums">
-                        Page {currentPage} of {totalPages}
+                        Página {currentPage} de {totalPages}
                       </span>
                       <Button
                         type="button"
@@ -211,17 +212,17 @@ export function AdminPage() {
                         size="sm"
                         onClick={() => setPage(currentPage + 1)}
                         disabled={currentPage >= totalPages}
-                        aria-label="Next page"
+                        aria-label="Página siguiente"
                       >
-                        Next
+                        Siguiente
                         <ChevronRightIcon />
                       </Button>
                     </div>
                   </div>
                 ) : filteredUsers.length > 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    {filteredUsers.length} pending{" "}
-                    {filteredUsers.length === 1 ? "placeholder" : "placeholders"}
+                    {filteredUsers.length}{" "}
+                    {filteredUsers.length === 1 ? "provisional pendiente" : "provisionales pendientes"}
                   </p>
                 ) : null}
               </div>

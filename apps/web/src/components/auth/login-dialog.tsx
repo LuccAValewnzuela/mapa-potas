@@ -16,8 +16,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const loginSchema = z.object({
-    username: z.string().trim().min(1, "Enter your username"),
-    password: z.string().min(1, "Enter your password"),
+    username: z.string().trim().min(1, "Introduce tu nombre de usuario"),
+    password: z.string().min(1, "Introduce tu contraseña"),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -54,21 +54,21 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
     const errorMessage = login.error
         ? isApiError(login.error)
             ? login.error.message
-            : "Could not log in"
+            : "No se pudo iniciar sesión"
         : null;
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Log in</DialogTitle>
+                    <DialogTitle>Iniciar sesión</DialogTitle>
                     <DialogDescription>
-                        Log in to create potas and interact with other people.
+                        Inicia sesión para crear potas e interactuar con otras personas.
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="login-username">Username</Label>
+                        <Label htmlFor="login-username">Nombre de usuario</Label>
                         <Input
                             id="login-username"
                             autoComplete="username"
@@ -82,7 +82,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
                         ) : null}
                     </div>
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="login-password">Password</Label>
+                        <Label htmlFor="login-password">Contraseña</Label>
                         <Input
                             id="login-password"
                             type="password"
@@ -98,10 +98,10 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
                     {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={close}>
-                            Cancel
+                            Cancelar
                         </Button>
                         <Button type="submit" variant="accent" disabled={login.isPending}>
-                            {login.isPending ? "Logging in..." : "Log in"}
+                            {login.isPending ? "Iniciando sesión..." : "Iniciar sesión"}
                         </Button>
                     </DialogFooter>
                 </form>
