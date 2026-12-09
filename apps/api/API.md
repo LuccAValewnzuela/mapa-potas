@@ -252,6 +252,18 @@ GET /places/nearby?lat=-34.6037&lng=-58.3816&radius=75
 
 Returns `NearbyPlace[]`: places within the radius sorted by distance ascending, each with an extra `distanceMeters` field.
 
+### Search places
+
+```http
+GET /places/search?q=bar&lat=-34.6037&lng=-58.3816&limit=8
+```
+
+- `q`: required, 1-100 characters after trimming; case-insensitive match on `name`.
+- `lat` / `lng`: optional coordinates used to prefer closer places when match quality is equal.
+- `limit`: optional, 1-20, defaults to `8`.
+
+Returns `Place[]` ordered by match quality (exact name, then prefix, then word start, then any substring), then by distance when `lat`/`lng` are provided, then alphabetically.
+
 ### Create place
 
 ```http

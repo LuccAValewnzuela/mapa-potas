@@ -143,6 +143,13 @@ export type CreatePlaceInput = {
   longitude: number;
 };
 
+export type SearchPlacesInput = {
+  q: string;
+  lat?: number;
+  lng?: number;
+  limit?: number;
+};
+
 export type UpdateEventInput = {
   latitude?: number;
   longitude?: number;

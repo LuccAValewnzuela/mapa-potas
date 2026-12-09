@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useEvents } from "@/hooks/use-events";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { isApiError, type Event, type Place } from "@/lib/api";
-import type { GeocodeResult } from "@/lib/geocoding";
+import type { PlaceSearchResult } from "@/lib/place-search";
 import {
     DEFAULT_MAP_CENTER,
     type MapFocusRequest,
@@ -60,7 +60,7 @@ export function MapPage() {
         const [lat, lng] = DEFAULT_MAP_CENTER as [number, number];
         return { lat, lng };
     });
-    const [searchResult, setSearchResult] = useState<GeocodeResult | null>(null);
+    const [searchResult, setSearchResult] = useState<PlaceSearchResult | null>(null);
     const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(null);
 
     const selectedGroup =
@@ -89,7 +89,7 @@ export function MapPage() {
         clearSearch();
     }
 
-    function handleSelectSearchResult(result: GeocodeResult) {
+    function handleSelectSearchResult(result: PlaceSearchResult) {
         setSelection(null);
         setDraftPoint(null);
         setIsCreateOpen(false);

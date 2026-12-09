@@ -1,19 +1,16 @@
 import { usePlaceSearch } from "@/hooks/use-place-search";
-import {
-    isGeocodingAvailable,
-    MIN_SEARCH_QUERY_LENGTH,
-    type GeocodeResult,
-} from "@/lib/geocoding";
+import { isGeocodingAvailable, MIN_SEARCH_QUERY_LENGTH } from "@/lib/geocoding";
 import type { MapPoint } from "@/lib/map-config";
+import type { PlaceSearchResult } from "@/lib/place-search";
 import { cn } from "cn";
-import { Loader2Icon, RotateCcwIcon, SearchIcon, XIcon } from "lucide-react";
+import { Loader2Icon, MapPinIcon, RotateCcwIcon, SearchIcon, XIcon } from "lucide-react";
 import { useId, useState, type KeyboardEvent } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 
 type PlaceSearchProps = {
     center: MapPoint;
-    onSelect: (result: GeocodeResult) => void;
+    onSelect: (result: PlaceSearchResult) => void;
     onClear: () => void;
     className?: string;
 };
@@ -25,6 +22,8 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
     const search = usePlaceSearch(query, center);
     const isTyping = query.trim().length >= MIN_SEARCH_QUERY_LENGTH;
     const results = isTyping && !search.error ? (search.data ?? []) : [];
+    const databaseResults = results.filter((result) => result.source === "database");
+    const mapResults = results.filter((result) => result.source === "map");
 
     function clear() {
         setQuery("");
@@ -32,7 +31,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
         onClear();
     }
 
-    function select(result: GeocodeResult) {
+    function select(result: PlaceSearchResult) {
         setQuery("");
         setActiveIndex(0);
         onSelect(result);
@@ -61,6 +60,36 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
         }
     }
 
+    function renderOption(result: PlaceSearchResult, index: number) {
+        const isDatabase = result.source === "database";
+        const Icon = isDatabase ? MapPinIcon : SearchIcon;
+
+        return (
+            <li
+                key={result.id}
+                id={`${listId}-option-${index}`}
+                role="option"
+                aria-selected={index === activeIndex}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => select(result)}
+                className={cn(
+                    "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm",
+                    index === activeIndex && "bg-marker-soft text-foreground",
+                )}
+            >
+                <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                    <span className="block truncate">{result.label}</span>
+                    {result.categories.length > 0 ? (
+                        <span className="block truncate text-xs text-muted-foreground">
+                            {result.categories.slice(0, 2).join(" · ")}
+                        </span>
+                    ) : null}
+                </span>
+            </li>
+        );
+    }
+
     return (
         <div
             className={cn(
@@ -79,12 +108,7 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                             setActiveIndex(0);
                         }}
                         onKeyDown={handleKeyDown}
-                        disabled={!isGeocodingAvailable}
-                        placeholder={
-                            isGeocodingAvailable
-                                ? "Buscar..."
-                                : "Búsqueda de lugares no disponible"
-                        }
+                        placeholder="Buscar..."
                         aria-label="Buscar un lugar"
                         role="combobox"
                         aria-expanded={isTyping}
@@ -135,39 +159,49 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                                 No se encontraron lugares.
                             </p>
                         ) : (
-                            <ul id={listId} role="listbox" aria-label="Lugares" className="max-h-72 overflow-y-auto p-1">
-                                {results.map((result, index) => (
-                                    <li
-                                        key={result.id}
-                                        id={`${listId}-option-${index}`}
-                                        role="option"
-                                        aria-selected={index === activeIndex}
-                                        onMouseEnter={() => setActiveIndex(index)}
-                                        onClick={() => select(result)}
-                                        className={cn(
-                                            "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm",
-                                            index === activeIndex && "bg-marker-soft text-foreground",
+                            <div
+                                id={listId}
+                                role="listbox"
+                                aria-label="Lugares"
+                                className="max-h-72 overflow-y-auto p-1"
+                            >
+                                {databaseResults.length > 0 ? (
+                                    <ul role="group" aria-label="Lugares guardados" className="pb-1">
+                                        <li
+                                            role="presentation"
+                                            className="px-2.5 pt-1.5 pb-1 text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase"
+                                        >
+                                            Lugares guardados
+                                        </li>
+                                        {databaseResults.map((result, index) =>
+                                            renderOption(result, index),
                                         )}
+                                    </ul>
+                                ) : null}
+                                {mapResults.length > 0 ? (
+                                    <ul
+                                        role="group"
+                                        aria-label="Resultados del mapa"
+                                        className={databaseResults.length > 0 ? "border-t pt-1" : undefined}
                                     >
-                                        <SearchIcon
-                                            className="size-3.5 shrink-0 text-muted-foreground"
-                                            aria-hidden="true"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate">{result.label}</span>
-                                            {result.categories.length > 0 ? (
-                                                <span className="block truncate text-xs text-muted-foreground">
-                                                    {result.categories.slice(0, 2).join(" · ")}
-                                                </span>
-                                            ) : null}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
+                                        <li
+                                            role="presentation"
+                                            className="px-2.5 pt-1.5 pb-1 text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase"
+                                        >
+                                            Resultados del mapa
+                                        </li>
+                                        {mapResults.map((result, index) =>
+                                            renderOption(result, databaseResults.length + index),
+                                        )}
+                                    </ul>
+                                ) : null}
+                            </div>
                         )}
-                        <p className="border-t px-3 py-1.5 text-[0.7rem] text-muted-foreground">
-                            Con tecnología de MapTiler
-                        </p>
+                        {isGeocodingAvailable ? (
+                            <p className="border-t px-3 py-1.5 text-[0.7rem] text-muted-foreground">
+                                Con tecnología de MapTiler
+                            </p>
+                        ) : null}
                     </div>
                 ) : null}
             </div>

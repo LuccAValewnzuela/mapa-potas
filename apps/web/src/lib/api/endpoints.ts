@@ -18,6 +18,7 @@ import type {
   PhotoUploadUrl,
   Place,
   RegisterInput,
+  SearchPlacesInput,
   UpdateEventInput,
   User,
   UserStats,
@@ -98,6 +99,16 @@ export const eventsApi = {
 
 export const placesApi = {
   create: (input: CreatePlaceInput) => api.post<Place>("/places", input),
+  search: (input: SearchPlacesInput, options?: { signal?: AbortSignal }) =>
+    api.get<Place[]>(
+      `/places/search${toQueryString({
+        q: input.q,
+        lat: input.lat,
+        lng: input.lng,
+        limit: input.limit,
+      })}`,
+      options,
+    ),
 };
 
 export const photosApi = {

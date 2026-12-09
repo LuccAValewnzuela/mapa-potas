@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { currentUser, type AuthEnv } from "../../middleware/auth";
 import { createPlaceSchema } from "./dto/create-place.dto";
 import { nearbyPlacesQuerySchema } from "./dto/nearby-places-query.dto";
+import { searchPlacesQuerySchema } from "./dto/search-places-query.dto";
 import type { NearbyPlace, Place } from "./models/place";
 import { PlacesService } from "./service";
 
@@ -10,6 +11,18 @@ export class PlacesController {
     const query = nearbyPlacesQuerySchema.parse(c.req.query());
     const places = await PlacesService.getNearbyPlaces(query.lat, query.lng, query.radius);
     return c.json(places.map(PlacesController.toNearbyPlaceDto));
+  }
+
+  static async searchPlaces(c: Context<AuthEnv>) {
+    const query = searchPlacesQuerySchema.parse(c.req.query());
+    const places = await PlacesService.searchPlaces({
+      q: query.q,
+      lat: query.lat,
+      lng: query.lng,
+      limit: query.limit,
+    });
+
+    return c.json(places.map(PlacesController.toPlaceDto));
   }
 
   static async createPlace(c: Context<AuthEnv>) {
