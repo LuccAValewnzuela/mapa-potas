@@ -44,6 +44,7 @@ export function AppHeader() {
 
   const navItems = [
     { to: "/", label: "Mapa" },
+    { to: "/ranking", label: "Ranking" },
     ...(user ? [{ to: "/profile", label: "Perfil" }] : []),
     ...(user?.needsLink ? [{ to: "/link", label: "Link" }] : []),
     ...(user?.role === "admin" && user?.status === "active"
@@ -93,11 +94,10 @@ export function AppHeader() {
         <div className="hidden sm:block">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-2">
+              <Button variant="ghost" size="lg" className="gap-2">
                 <UserAvatar
                   displayName={user.displayName}
                   src={userAvatarUrl(user.username, user.avatarKey)}
-                  className="size-6 text-[0.6rem]"
                 />
                 <span className="hidden max-w-32 truncate sm:inline">{user.displayName}</span>
               </Button>
