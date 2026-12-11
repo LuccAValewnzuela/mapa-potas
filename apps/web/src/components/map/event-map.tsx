@@ -1,5 +1,5 @@
 import type { Event } from "@/lib/api";
-import type { GeocodeResult } from "@/lib/geocoding";
+import type { PlaceSearchResult } from "@/lib/place-search";
 import {
     DEFAULT_MAP_CENTER,
     DEFAULT_MAP_ZOOM,
@@ -22,7 +22,7 @@ type EventsMapProps = {
     groups: PlaceGroup[];
     orphans: Event[];
     draftPoint: MapPoint | null;
-    searchResult: GeocodeResult | null;
+    searchResult: PlaceSearchResult | null;
     focusRequest: MapFocusRequest | null;
     userLocation: MapPoint | null;
     onMapClick: (point: MapPoint) => void;

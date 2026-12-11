@@ -31,7 +31,7 @@ export function useLogin() {
     mutationFn: (input: LoginInput) => authApi.login(input),
     onSuccess: (user) => {
       queryClient.setQueryData(queryKeys.auth.me, user);
-      toast.success(`Welcome, ${user.displayName}`);
+      toast.success(`Bienvenido, ${user.displayName}`);
     },
   });
 }
@@ -41,7 +41,7 @@ export function useRegister() {
     mutationFn: (input: RegisterInput) => authApi.register(input),
     onSuccess: (user) => {
       queryClient.setQueryData(queryKeys.auth.me, user);
-      toast.success(`Welcome, ${user.displayName}`);
+      toast.success(`Bienvenido, ${user.displayName}`);
     },
   });
 }
@@ -61,7 +61,7 @@ export function useLink() {
       queryClient.setQueryData(queryKeys.auth.me, user);
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.linkable });
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
-      toast.success(`Linked to ${user.username}`);
+      toast.success(`Vinculado a ${user.username}`);
     },
   });
 }
@@ -71,7 +71,7 @@ export function useLogout() {
     mutationFn: () => authApi.logout(),
     onSuccess: () => {
       queryClient.setQueryData(queryKeys.auth.me, null);
-      toast.success("Logged out");
+      toast.success("Sesión cerrada");
     },
   });
 }

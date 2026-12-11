@@ -1,6 +1,6 @@
 import { AppError } from "../../lib/errors";
-import type { CreatePlaceInput } from "./models/place-input";
-import type { NearbyPlace } from "./models/place";
+import type { CreatePlaceInput, SearchPlacesInput } from "./models/place-input";
+import type { NearbyPlace, Place } from "./models/place";
 import { PlacesRepository } from "./repository";
 
 const METERS_PER_DEGREE_LAT = 111_320;
@@ -17,6 +17,14 @@ function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number) 
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
   return 2 * earthRadiusMeters * Math.asin(Math.sqrt(a));
+}
+
+function matchScore(name: string, query: string) {
+  const normalizedName = name.toLocaleLowerCase();
+  if (normalizedName === query) return 0;
+  if (normalizedName.startsWith(query)) return 1;
+  if (normalizedName.split(/\s+/).some((word) => word.startsWith(query))) return 2;
+  return 3;
 }
 
 export class PlacesService {
@@ -49,5 +57,31 @@ export class PlacesService {
       }))
       .filter((place) => place.distanceMeters <= radius)
       .sort((a, b) => a.distanceMeters - b.distanceMeters);
+  }
+
+  static async searchPlaces({ q, lat, lng, limit }: SearchPlacesInput): Promise<Place[]> {
+    const term = q.trim().toLocaleLowerCase();
+    if (!term) return [];
+
+    const candidates = await PlacesRepository.searchByName(q.trim());
+    const proximity =
+      typeof lat === "number" && typeof lng === "number" ? { lat, lng } : null;
+
+    return candidates
+      .map((place) => ({
+        place,
+        score: matchScore(place.name, term),
+        distance: proximity
+          ? distanceMeters(proximity.lat, proximity.lng, place.latitude, place.longitude)
+          : Number.POSITIVE_INFINITY,
+      }))
+      .sort(
+        (a, b) =>
+          a.score - b.score ||
+          a.distance - b.distance ||
+          a.place.name.localeCompare(b.place.name),
+      )
+      .slice(0, limit)
+      .map(({ place }) => place);
   }
 }

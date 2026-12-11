@@ -9,6 +9,7 @@ import { LinkPage } from "./pages/link-page";
 import { MapPage } from "./pages/map-page";
 import { ProfilePage } from "./pages/profile-page";
 import { RegisterPage } from "./pages/register-page";
+import { RankingPage } from "./pages/ranking-page";
 
 export default function App() {
     return (
@@ -47,6 +48,15 @@ export default function App() {
                                 <RequireAdmin>
                                     <AdminPage />
                                 </RequireAdmin>
+                            }
+                        />
+
+                        <Route
+                            path="ranking"
+                            element={
+                                <RequireLinked>
+                                    <RankingPage />
+                                </RequireLinked>
                             }
                         />
                     </Route>

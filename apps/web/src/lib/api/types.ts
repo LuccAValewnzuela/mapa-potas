@@ -97,6 +97,7 @@ export type UserStats = {
   id: string;
   username: string;
   displayName: string;
+  avatarKey: string | null;
   total: number;
   month: number;
   lastEventAt: string | null;
@@ -140,6 +141,13 @@ export type CreatePlaceInput = {
   name: string;
   latitude: number;
   longitude: number;
+};
+
+export type SearchPlacesInput = {
+  q: string;
+  lat?: number;
+  lng?: number;
+  limit?: number;
 };
 
 export type UpdateEventInput = {

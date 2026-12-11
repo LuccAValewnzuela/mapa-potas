@@ -13,7 +13,7 @@ export function useUploadPhoto(eventId: string) {
     mutationFn: (file: File) => photosApi.upload(eventId, file),
     onSuccess: () => {
       invalidateEventPhotos(eventId);
-      toast.success("Photo added");
+      toast.success("Foto añadida");
     },
   });
 }
@@ -23,10 +23,10 @@ export function useDeletePhoto(eventId: string) {
     mutationFn: (photoId: string) => photosApi.remove(photoId),
     onSuccess: () => {
       invalidateEventPhotos(eventId);
-      toast.success("Photo deleted");
+      toast.success("Foto eliminada");
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not delete photo");
+      toast.error(error instanceof Error ? error.message : "No se pudo eliminar la foto");
     },
   });
 }

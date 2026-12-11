@@ -43,6 +43,7 @@
     --color-marker-foreground: var(--marker-foreground);
     --color-marker-soft: var(--marker-soft);
     --color-marker-border: var(--marker-border);
+    --animate-podium-rise: podium-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -89,6 +90,17 @@
     --sidebar-accent-foreground: oklch(0.21 0 0);
     --sidebar-border: oklch(0.916 0.008 90);
     --sidebar-ring: oklch(0.65 0.06 90);
+}
+
+@keyframes podium-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
 }
 
 @layer base {

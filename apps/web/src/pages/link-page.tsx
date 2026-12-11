@@ -35,7 +35,7 @@ export function LinkPage() {
   const errorMessage = error
     ? isApiError(error)
       ? error.message
-      : "Could not load pending users"
+      : "No se pudieron cargar los usuarios pendientes"
     : null;
 
   const filteredUsers = useMemo(() => {
@@ -67,32 +67,33 @@ export function LinkPage() {
     <div className="flex h-full justify-center overflow-auto p-4">
       <Card className="h-fit w-full max-w-lg bg-gradient-to-b from-card to-marker-soft/15 ring-marker-border/30">
         <CardHeader>
-          <CardTitle>Link your account</CardTitle>
+          <CardTitle>Vincula tu cuenta</CardTitle>
           <CardDescription>
-            Choose a pending user created by an administrator. Their username becomes yours, and
-            your nick ({me.data?.displayName}) becomes the display name. This cannot be undone.
+            Elige un usuario pendiente creado por un administrador. Su nombre de usuario pasa a ser
+            el tuyo, y tu nick ({me.data?.displayName}) se convierte en el nombre visible. Esto no se
+            puede deshacer.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {linkable.isPending ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2Icon className="size-4 animate-spin" />
-              Loading pending users...
+              Cargando usuarios pendientes...
             </p>
           ) : errorMessage && users.length === 0 ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-sm text-destructive">{errorMessage}</p>
               <Button type="button" variant="outline" onClick={() => void linkable.refetch()}>
-                Retry
+                Reintentar
               </Button>
             </div>
           ) : users.length === 0 ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-sm text-muted-foreground">
-                No pending users are available. Ask an administrator to create one, then try again.
+                No hay usuarios pendientes disponibles. Pide a un administrador que cree uno e inténtalo de nuevo.
               </p>
               <Button type="button" variant="outline" onClick={() => void linkable.refetch()}>
-                Retry
+                Reintentar
               </Button>
             </div>
           ) : (
@@ -106,8 +107,8 @@ export function LinkPage() {
                   type="search"
                   value={query}
                   onChange={(event) => handleSearchChange(event.target.value)}
-                  placeholder="Search pending users..."
-                  aria-label="Search pending users"
+                  placeholder="Buscar usuarios pendientes..."
+                  aria-label="Buscar usuarios pendientes"
                   className="pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {query ? (
@@ -117,7 +118,7 @@ export function LinkPage() {
                     size="icon-xs"
                     className="absolute top-1/2 right-1 -translate-y-1/2"
                     onClick={() => handleSearchChange("")}
-                    aria-label="Clear search"
+                    aria-label="Limpiar búsqueda"
                   >
                     <XIcon />
                   </Button>
@@ -127,14 +128,14 @@ export function LinkPage() {
               <form onSubmit={onSubmit} className="flex flex-col gap-4">
                 {visibleUsers.length === 0 ? (
                   <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                    <p>No pending users match “{query.trim()}”.</p>
+                    <p>Ningún usuario pendiente coincide con “{query.trim()}”.</p>
                     <Button
                       type="button"
                       variant="link"
                       size="sm"
                       onClick={() => handleSearchChange("")}
                     >
-                      Clear search
+                      Limpiar búsqueda
                     </Button>
                   </div>
                 ) : (
@@ -151,7 +152,7 @@ export function LinkPage() {
                       >
                         <span className="block font-medium">@{user.username}</span>
                         <span className="block text-xs text-muted-foreground">
-                          Created {new Date(user.createdAt).toLocaleDateString()}
+                          Creado {new Date(user.createdAt).toLocaleDateString()}
                         </span>
                       </button>
                     ))}
@@ -163,7 +164,7 @@ export function LinkPage() {
                 {filteredUsers.length > PAGE_SIZE ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">
-                      {filteredUsers.length} pending users
+                      {filteredUsers.length} usuarios pendientes
                     </span>
                     <div className="flex items-center gap-2">
                       <Button
@@ -172,13 +173,13 @@ export function LinkPage() {
                         size="sm"
                         onClick={() => setPage(currentPage - 1)}
                         disabled={currentPage <= 1 || link.isPending}
-                        aria-label="Previous page"
+                        aria-label="Página anterior"
                       >
                         <ChevronLeftIcon />
-                        Previous
+                        Anterior
                       </Button>
                       <span className="text-xs text-muted-foreground tabular-nums">
-                        Page {currentPage} of {totalPages}
+                        Página {currentPage} de {totalPages}
                       </span>
                       <Button
                         type="button"
@@ -186,22 +187,22 @@ export function LinkPage() {
                         size="sm"
                         onClick={() => setPage(currentPage + 1)}
                         disabled={currentPage >= totalPages || link.isPending}
-                        aria-label="Next page"
+                        aria-label="Página siguiente"
                       >
-                        Next
+                        Siguiente
                         <ChevronRightIcon />
                       </Button>
                     </div>
                   </div>
                 ) : filteredUsers.length > 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    {filteredUsers.length} pending{" "}
-                    {filteredUsers.length === 1 ? "user" : "users"}
+                    {filteredUsers.length}{" "}
+                    {filteredUsers.length === 1 ? "usuario pendiente" : "usuarios pendientes"}
                   </p>
                 ) : null}
 
                 <Button type="submit" variant="accent" disabled={!selectedId || link.isPending}>
-                  {link.isPending ? "Linking..." : "Link account"}
+                  {link.isPending ? "Vinculando..." : "Vincular cuenta"}
                 </Button>
               </form>
             </div>

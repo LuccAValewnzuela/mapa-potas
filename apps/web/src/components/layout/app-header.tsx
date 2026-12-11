@@ -44,10 +44,11 @@ export function AppHeader() {
 
   const navItems = [
     { to: "/", label: "Mapa" },
+    { to: "/ranking", label: "Ranking" },
     ...(user ? [{ to: "/profile", label: "Perfil" }] : []),
-    ...(user?.needsLink ? [{ to: "/link", label: "Link" }] : []),
+    ...(user?.needsLink ? [{ to: "/link", label: "Vincular" }] : []),
     ...(user?.role === "admin" && user?.status === "active"
-      ? [{ to: "/admin", label: "Admin" }]
+      ? [{ to: "/admin", label: "Administración" }]
       : []),
   ];
 
@@ -76,7 +77,7 @@ export function AppHeader() {
           </h1>
         </div>
 
-        <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 sm:block">
+        <nav aria-label="Navegación principal" className="hidden min-w-0 flex-1 sm:block">
           <ul className="flex flex-row items-center gap-1">
             {navItems.map((item) => (
               <li key={item.to} className="shrink-0">
@@ -93,11 +94,10 @@ export function AppHeader() {
         <div className="hidden sm:block">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-2">
+              <Button variant="ghost" size="lg" className="gap-2">
                 <UserAvatar
                   displayName={user.displayName}
                   src={userAvatarUrl(user.username, user.avatarKey)}
-                  className="size-6 text-[0.6rem]"
                 />
                 <span className="hidden max-w-32 truncate sm:inline">{user.displayName}</span>
               </Button>
@@ -114,7 +114,7 @@ export function AppHeader() {
                 disabled={logout.isPending}
                 onSelect={() => logout.mutate()}
               >
-                Log out
+                Cerrar sesión
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -125,20 +125,20 @@ export function AppHeader() {
             type="button"
             variant="ghost"
             size="sm"
-            aria-label="Register"
+            aria-label="Registrarse"
             onClick={() => navigate("/register")}
           >
-            <span className="hidden sm:inline">Register</span>
+            <span className="hidden sm:inline">Registrarse</span>
           </Button>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            aria-label="Log in"
+            aria-label="Iniciar sesión"
             onClick={openLoginDialog}
           >
             <UserRound />
-            <span className="hidden sm:inline">Log in</span>
+            <span className="hidden sm:inline">Iniciar sesión</span>
           </Button>
         </div>
       )}
@@ -148,7 +148,7 @@ export function AppHeader() {
         variant="ghost"
         size="icon"
         className="sm:hidden"
-        aria-label="Open menu"
+        aria-label="Abrir menú"
         aria-haspopup="dialog"
         aria-expanded={mobileMenuOpen}
         onClick={() => setMobileMenuOpen(true)}
@@ -161,21 +161,21 @@ export function AppHeader() {
           showCloseButton={false}
           className="inset-y-0 right-0 left-auto flex h-full w-[min(20rem,calc(100%-3rem))] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none rounded-l-xl p-0 duration-200 data-open:slide-in-from-right data-closed:slide-out-to-right"
         >
-          <DialogTitle className="sr-only">Main navigation</DialogTitle>
+          <DialogTitle className="sr-only">Navegación principal</DialogTitle>
           <DialogDescription className="sr-only">
-            Navigate between pages and manage your session.
+            Navega entre páginas y gestiona tu sesión.
           </DialogDescription>
 
           <div className="flex items-center justify-between border-b px-4 py-3">
             <span className="text-sm font-semibold">{APP_TITLE}</span>
             <DialogClose asChild>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Close menu">
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Cerrar menú">
                 <XIcon />
               </Button>
             </DialogClose>
           </div>
 
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1 overflow-y-auto p-3">
+          <nav aria-label="Navegación móvil" className="flex flex-col gap-1 overflow-y-auto p-3">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -201,7 +201,7 @@ export function AppHeader() {
                 onClick={handleLogout}
               >
                 <LogOutIcon />
-                {logout.isPending ? "Logging out..." : "Log out"}
+                {logout.isPending ? "Cerrando sesión..." : "Cerrar sesión"}
               </Button>
             ) : (
               <div className="flex flex-col gap-2">
@@ -214,7 +214,7 @@ export function AppHeader() {
                     navigate("/register");
                   }}
                 >
-                  Register
+                  Registrarse
                 </Button>
                 <Button
                   type="button"
@@ -223,7 +223,7 @@ export function AppHeader() {
                   onClick={handleLogin}
                 >
                   <UserRound />
-                  Log in
+                  Iniciar sesión
                 </Button>
               </div>
             )}

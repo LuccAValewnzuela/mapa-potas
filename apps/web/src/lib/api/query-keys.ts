@@ -21,6 +21,8 @@ export const queryKeys = {
     all: ["places"] as const,
     search: (query: string, lat: number, lng: number) =>
       ["places", "search", query, lat, lng] as const,
+    localSearch: (query: string, lat: number, lng: number) =>
+      ["places", "local-search", query, lat, lng] as const,
   },
   photos: {
     all: ["photos"] as const,

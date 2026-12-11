@@ -16,6 +16,7 @@ import { useMe } from "@/hooks/use-auth";
 import { useCreateEvent } from "@/hooks/use-create-event";
 import { isApiError, placesApi, type Place } from "@/lib/api";
 import type { MapPoint } from "@/lib/map-config";
+import { formatUserStatus } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -85,16 +86,16 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
     const form = useForm<CreatePotaValues>({
         resolver: zodResolver(
             z.object({
-                userId: z.uuid("Select a user"),
-                occurredAt: z.string().min(1, "Pick a date and time"),
-                note: z.string().trim().max(500, "Note must be 500 characters or less"),
+                userId: z.uuid("Selecciona un usuario"),
+                occurredAt: z.string().min(1, "Elige una fecha y hora"),
+                note: z.string().trim().max(500, "La nota debe tener 500 caracteres o menos"),
                 placeName:
                     props.kind === "point"
                         ? z
                               .string()
                               .trim()
-                              .min(1, "Enter a place name")
-                              .max(100, "Place name must be 100 characters or less")
+                              .min(1, "Introduce un nombre de lugar")
+                              .max(100, "El nombre del lugar debe tener 100 caracteres o menos")
                         : z.string(),
             }),
         ),
@@ -133,11 +134,11 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                 note: values.note.trim() || null,
             });
 
-            toast.success("Pota created");
+            toast.success("Pota creada");
             form.reset(initialValues);
             onCreated();
         } catch (error) {
-            setSubmitError(isApiError(error) ? error.message : "Could not create the pota");
+            setSubmitError(isApiError(error) ? error.message : "No se pudo crear la pota");
         }
     }
 
@@ -152,30 +153,30 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
         >
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>New pota</DialogTitle>
+                    <DialogTitle>Nueva pota</DialogTitle>
                     <DialogDescription>
                         {props.kind === "place"
-                            ? `At ${props.place.name}`
-                            : `Creates a new place at ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`}
+                            ? `En ${props.place.name}`
+                            : `Crea un nuevo lugar en ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`}
                     </DialogDescription>
                 </DialogHeader>
 
                 {me.isPending ? (
-                    <p className="text-sm text-muted-foreground">Checking your session...</p>
+                    <p className="text-sm text-muted-foreground">Comprobando tu sesión...</p>
                 ) : !user ? (
                     <div className="flex flex-col gap-3">
                         <p className="text-sm text-muted-foreground">
-                            You need to be logged in to create a pota.
+                            Debes iniciar sesión para crear una pota.
                         </p>
                         <Button type="button" variant="accent" onClick={openLoginDialog}>
-                            Log in
+                            Iniciar sesión
                         </Button>
                     </div>
                 ) : (
                     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
                         {isAdmin ? (
                             <div className="flex flex-col gap-2">
-                                <Label htmlFor="pota-user">User</Label>
+                                <Label htmlFor="pota-user">Usuario</Label>
                                 <select
                                     id="pota-user"
                                     aria-invalid={Boolean(errors.userId)}
@@ -184,14 +185,14 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                                     {...form.register("userId")}
                                 >
                                     {usersQuery.isPending ? (
-                                        <option value="">Loading users...</option>
+                                        <option value="">Cargando usuarios...</option>
                                     ) : userOptions.length === 0 ? (
-                                        <option value="">No users available</option>
+                                        <option value="">No hay usuarios disponibles</option>
                                     ) : null}
                                     {userOptions.map((candidate) => (
                                         <option key={candidate.id} value={candidate.id}>
                                             {candidate.displayName} (@{candidate.username}) —{" "}
-                                            {candidate.status}
+                                            {formatUserStatus(candidate.status)}
                                         </option>
                                     ))}
                                 </select>
@@ -199,7 +200,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                                     <p className="text-xs text-destructive">
                                         {isApiError(usersQuery.error)
                                             ? usersQuery.error.message
-                                            : "Could not load users"}
+                                            : "No se pudieron cargar los usuarios"}
                                     </p>
                                 ) : null}
                                 {errors.userId ? (
@@ -214,10 +215,10 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
 
                         {props.kind === "point" ? (
                             <div className="flex flex-col gap-2">
-                                <Label htmlFor="pota-place-name">Place name</Label>
+                                <Label htmlFor="pota-place-name">Nombre del lugar</Label>
                                 <Input
                                     id="pota-place-name"
-                                    placeholder="Where is this?"
+                                    placeholder="¿Dónde es esto?"
                                     maxLength={100}
                                     {...form.register("placeName")}
                                 />
@@ -230,7 +231,7 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                         ) : null}
 
                         <div className="flex flex-col gap-2">
-                            <Label htmlFor="pota-occurred-at">When</Label>
+                            <Label htmlFor="pota-occurred-at">Cuándo</Label>
                             <Input
                                 id="pota-occurred-at"
                                 type="datetime-local"
@@ -242,12 +243,12 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                         </div>
 
                         <div className="flex flex-col gap-2">
-                            <Label htmlFor="pota-note">Note</Label>
+                            <Label htmlFor="pota-note">Nota</Label>
                             <Textarea
                                 id="pota-note"
                                 rows={3}
                                 maxLength={500}
-                                placeholder="What happened?"
+                                placeholder="¿Qué pasó?"
                                 {...form.register("note")}
                             />
                             {errors.note ? (
@@ -264,10 +265,10 @@ export function CreatePotaDialog(props: CreatePotaDialogProps) {
                                 onClick={close}
                                 disabled={isSubmitting}
                             >
-                                Cancel
+                                Cancelar
                             </Button>
                             <Button type="submit" variant="accent" disabled={isSubmitting}>
-                                {isSubmitting ? "Creating..." : "Create pota"}
+                                {isSubmitting ? "Creando..." : "Crear pota"}
                             </Button>
                         </DialogFooter>
                     </form>

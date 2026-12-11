@@ -1,7 +1,13 @@
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, ilike, lte } from "drizzle-orm";
 import { db } from "../../db";
 import { places } from "../../db/schema";
 import type { CreatePlaceInput } from "./models/place-input";
+
+const SEARCH_CANDIDATE_LIMIT = 50;
+
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
 
 export type PlaceBounds = {
   minLat: number;
@@ -42,5 +48,14 @@ export class PlacesRepository {
           lte(places.longitude, bounds.maxLng),
         ),
       );
+  }
+
+  static async searchByName(term: string) {
+    return db
+      .select()
+      .from(places)
+      .where(ilike(places.name, `%${escapeLike(term)}%`))
+      .orderBy(places.name)
+      .limit(SEARCH_CANDIDATE_LIMIT);
   }
 }

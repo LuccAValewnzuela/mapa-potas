@@ -19,6 +19,7 @@ import {
   PHOTO_ACCEPT_ATTRIBUTE,
   userAvatarUrl,
 } from "@/lib/api";
+import { formatUserRole, formatUserStatus } from "@/lib/utils";
 import {
   CameraIcon,
   Loader2Icon,
@@ -48,7 +49,7 @@ export function ProfilePage() {
   const errorMessage = error
     ? isApiError(error)
       ? error.message
-      : "Could not load your stats"
+      : "No se pudieron cargar tus estadísticas"
     : null;
 
   const rankIndex =
@@ -62,7 +63,7 @@ export function ProfilePage() {
   const isSavingPhoto = uploadAvatar.isPending || removeAvatar.isPending;
   const mutationError = uploadAvatar.error ?? removeAvatar.error;
   const photoErrorMessage =
-    photoError ?? (mutationError ? toErrorMessage(mutationError, "Could not update photo") : null);
+    photoError ?? (mutationError ? toErrorMessage(mutationError, "No se pudo actualizar la foto") : null);
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -70,15 +71,15 @@ export function ProfilePage() {
     if (!file) return;
 
     if (!isSupportedPhotoType(file.type)) {
-      setPhotoError("Choose a JPEG, PNG, WebP, or GIF image.");
+      setPhotoError("Elige una imagen JPEG, PNG, WebP o GIF.");
       return;
     }
     if (file.size === 0) {
-      setPhotoError("Photo is empty.");
+      setPhotoError("La foto está vacía.");
       return;
     }
     if (file.size > MAX_PHOTO_UPLOAD_BYTES) {
-      setPhotoError("Photo must be 10 MB or smaller.");
+      setPhotoError("La foto debe pesar 10 MB o menos.");
       return;
     }
 
@@ -113,10 +114,10 @@ export function ProfilePage() {
               </span>
               <div className="flex shrink-0 gap-2">
                 <Badge variant={user.role === "admin" ? "default" : "secondary"}>
-                  {user.role}
+                  {formatUserRole(user.role)}
                 </Badge>
                 <Badge variant={user.status === "active" ? "accent" : "secondary"}>
-                  {user.status}
+                  {formatUserStatus(user.status)}
                 </Badge>
               </div>
             </div>
@@ -124,7 +125,7 @@ export function ProfilePage() {
           <CardContent className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                Member since {new Date(user.createdAt).toLocaleDateString()}
+                Miembro desde {new Date(user.createdAt).toLocaleDateString()}
               </p>
               {canEditPhoto ? (
                 <div className="flex flex-wrap items-center gap-2">
@@ -143,7 +144,7 @@ export function ProfilePage() {
                       className="sr-only"
                       onChange={handleFileChange}
                       disabled={isSavingPhoto}
-                      aria-label={user.avatarKey ? "Change profile photo" : "Add profile photo"}
+                      aria-label={user.avatarKey ? "Cambiar foto de perfil" : "Añadir foto de perfil"}
                     />
                     {uploadAvatar.isPending ? (
                       <Loader2Icon className="animate-spin" />
@@ -151,10 +152,10 @@ export function ProfilePage() {
                       <CameraIcon />
                     )}
                     {uploadAvatar.isPending
-                      ? "Uploading..."
+                      ? "Subiendo..."
                       : user.avatarKey
-                        ? "Change photo"
-                        : "Add photo"}
+                        ? "Cambiar foto"
+                        : "Añadir foto"}
                   </label>
                   {user.avatarKey ? (
                     <Button
@@ -169,7 +170,7 @@ export function ProfilePage() {
                       ) : (
                         <Trash2Icon />
                       )}
-                      {removeAvatar.isPending ? "Removing..." : "Remove photo"}
+                      {removeAvatar.isPending ? "Eliminando..." : "Eliminar foto"}
                     </Button>
                   ) : null}
                 </div>
@@ -197,7 +198,7 @@ export function ProfilePage() {
                 }}
               >
                 <RotateCcwIcon />
-                Retry
+                Reintentar
               </Button>
             </CardContent>
           </Card>
@@ -207,14 +208,14 @@ export function ProfilePage() {
           <Card>
             <CardContent className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2Icon className="size-4 animate-spin" />
-              Loading stats...
+              Cargando estadísticas...
             </CardContent>
           </Card>
         ) : (
           <div className="grid gap-3 sm:grid-cols-3">
             <Card>
               <CardHeader>
-                <CardDescription>Total potas</CardDescription>
+                <CardDescription>Total de potas</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-3xl font-semibold tabular-nums">
@@ -225,7 +226,7 @@ export function ProfilePage() {
 
             <Card>
               <CardHeader>
-                <CardDescription>This month</CardDescription>
+                <CardDescription>Este mes</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-3xl font-semibold tabular-nums">
@@ -236,7 +237,7 @@ export function ProfilePage() {
 
             <Card>
               <CardHeader>
-                <CardDescription>Last pota</CardDescription>
+                <CardDescription>Última pota</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="truncate text-3xl font-semibold">
