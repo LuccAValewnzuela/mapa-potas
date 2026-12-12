@@ -6,7 +6,6 @@ import { PlacePanel } from "@/components/map/place-panel";
 import { PlaceSearch } from "@/components/map/place-search";
 import { Button } from "@/components/ui/button";
 import { useEvents } from "@/hooks/use-events";
-import { useUserLocation } from "@/hooks/use-user-location";
 import { isApiError, type Event, type Place } from "@/lib/api";
 import type { PlaceSearchResult } from "@/lib/place-search";
 import {
@@ -47,7 +46,6 @@ function MapNotice({ children, icon, role, action} : MapNoticeProps) {
 export function MapPage() {
     const eventsQuery = useEvents();
     const events = useMemo(() => eventsQuery.data ?? [], [eventsQuery.data]);
-    const userLocation = useUserLocation();
 
     const errorMessage = isApiError(eventsQuery.error) ? eventsQuery.error.message : "No se pudieron cargar las potas";
 
@@ -127,7 +125,6 @@ export function MapPage() {
                 draftPoint={draftPoint}
                 searchResult={searchResult}
                 focusRequest={focusRequest}
-                userLocation={userLocation}
                 onMapClick={handleMapClick}
                 onCenterChange={setMapCenter}
                 onSelectPlace={handleSelectPlace}

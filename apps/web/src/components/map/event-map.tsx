@@ -13,7 +13,7 @@ import {
     type MapFocusRequest,
     type MapPoint,
 } from "@/lib/map-config";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { PlaceGroup } from "./group-events";
 import { MapClickHandler } from "./map-click-handler";
@@ -24,7 +24,6 @@ type EventsMapProps = {
     draftPoint: MapPoint | null;
     searchResult: PlaceSearchResult | null;
     focusRequest: MapFocusRequest | null;
-    userLocation: MapPoint | null;
     onMapClick: (point: MapPoint) => void;
     onCenterChange: (point: MapPoint) => void;
     onSelectPlace: (group: PlaceGroup) => void;
@@ -64,28 +63,12 @@ function FlyToFocus({ request }: { request: MapFocusRequest | null }) {
     return null;
 }
 
-function CenterOnUserLocation({ point, skip }: { point: MapPoint | null; skip: boolean }) {
-    const map = useMap();
-    const centered = useRef(false);
-
-    useEffect(() => {
-        if (!point || centered.current) return;
-        centered.current = true;
-        if (skip) return;
-
-        map.setView([point.lat, point.lng], map.getZoom(), { animate: false });
-    }, [map, point, skip]);
-
-    return null;
-}
-
 export function EventsMap({
     groups,
     orphans,
     draftPoint,
     searchResult,
     focusRequest,
-    userLocation,
     onMapClick,
     onCenterChange,
     onSelectPlace,
@@ -113,7 +96,6 @@ export function EventsMap({
             <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} crossOrigin minZoom={1} />
             <MapCenterReporter onChange={onCenterChange} />
             <FlyToFocus request={focusRequest} />
-            <CenterOnUserLocation point={userLocation} skip={focusRequest !== null} />
             <MapClickHandler onClick={onMapClick} />
 
             {searchResult ? (
