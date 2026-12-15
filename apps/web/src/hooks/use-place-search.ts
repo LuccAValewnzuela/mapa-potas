@@ -1,6 +1,5 @@
 import { placesApi, queryKeys } from "@/lib/api";
 import {
-    isGeocodingAvailable,
     MIN_SEARCH_QUERY_LENGTH,
     searchPlaces,
 } from "@/lib/geocoding";
@@ -54,7 +53,7 @@ export function usePlaceSearch(query: string, center: MapPoint) {
     const mapQuery = useQuery({
         queryKey: queryKeys.places.search(trimmedQuery, proximity.lat, proximity.lng),
         queryFn: ({ signal }) => searchPlaces(trimmedQuery, { proximity, signal }),
-        enabled: isGeocodingAvailable && isSearchable,
+        enabled: isSearchable,
         staleTime: 60_000,
     });
 
@@ -67,7 +66,7 @@ export function usePlaceSearch(query: string, center: MapPoint) {
         return [...databaseResults, ...mapResults];
     }, [localQuery.data, mapQuery.data]);
 
-    const mapEnabled = isGeocodingAvailable && isSearchable;
+    const mapEnabled = isSearchable;
     const error =
         localQuery.error && (!mapEnabled || mapQuery.error) ? localQuery.error : null;
 
