@@ -16,17 +16,12 @@ export type MapFocusRequest = {
 export const DEFAULT_MAP_CENTER: LatLngExpression = [49.194944, 16.607556];
 export const DEFAULT_MAP_ZOOM = 12;
 
-const OSM_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-export const MAPTILER_API_KEY = import.meta.env.MAPTILER_API_KEY as string | undefined;
-const MAPTILER_TILE_URL = `https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}.png?key=${MAPTILER_API_KEY}`;
-const MAPTILER_ATTRIBUTION =
-  '<a href="https://www.maptiler.com/" target="_blank" rel="noreferrer"><img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" style="height:12px;vertical-align:middle" /></a>';
+export const MAP_ATTRIBUTION = OSM_ATTRIBUTION;
 
-export const MAP_TILE_URL = MAPTILER_API_KEY ? MAPTILER_TILE_URL : OSM_TILE_URL;
-export const MAP_ATTRIBUTION = MAPTILER_API_KEY ? MAPTILER_ATTRIBUTION : OSM_ATTRIBUTION;
+export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
 export const DRAFT_MARKER_ICON = new DivIcon({
     className: "app-marker-icon",

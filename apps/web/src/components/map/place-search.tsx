@@ -1,5 +1,5 @@
 import { usePlaceSearch } from "@/hooks/use-place-search";
-import { isGeocodingAvailable, MIN_SEARCH_QUERY_LENGTH } from "@/lib/geocoding";
+import { MIN_SEARCH_QUERY_LENGTH } from "@/lib/geocoding";
 import type { MapPoint } from "@/lib/map-config";
 import type { PlaceSearchResult } from "@/lib/place-search";
 import { cn } from "cn";
@@ -197,11 +197,9 @@ export function PlaceSearch({ center, onSelect, onClear, className }: PlaceSearc
                                 ) : null}
                             </div>
                         )}
-                        {isGeocodingAvailable ? (
-                            <p className="border-t px-3 py-1.5 text-[0.7rem] text-muted-foreground">
-                                Con tecnología de MapTiler
-                            </p>
-                        ) : null}
+                        <p className="border-t px-3 py-1.5 text-[0.7rem] text-muted-foreground">
+                            Con tecnología de OpenStreetMaps
+                        </p>
                     </div>
                 ) : null}
             </div>

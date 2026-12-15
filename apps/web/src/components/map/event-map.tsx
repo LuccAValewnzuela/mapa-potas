@@ -7,16 +7,17 @@ import {
     DRAFT_MARKER_ICON,
     EVENT_MARKER_ICON,
     MAP_ATTRIBUTION,
-    MAP_TILE_URL,
+    MAP_STYLE_URL,
     SEARCH_RESULT_MARKER_ICON,
     setupLeafletIcons,
     type MapFocusRequest,
     type MapPoint,
 } from "@/lib/map-config";
 import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { PlaceGroup } from "./group-events";
 import { MapClickHandler } from "./map-click-handler";
+import { MapLibreLayer } from "./maplibre-layer";
 
 type EventsMapProps = {
     groups: PlaceGroup[];
@@ -91,9 +92,12 @@ export function EventsMap({
             zoom={DEFAULT_MAP_ZOOM}
             zoomControl={false}
             scrollWheelZoom
+            minZoom={1}
+            maxBounds={[[180, -Infinity], [-180, Infinity]]}
+            maxBoundsViscosity={1}
             className="h-full w-full"
         >
-            <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} crossOrigin minZoom={1} />
+            <MapLibreLayer style={MAP_STYLE_URL} attribution={MAP_ATTRIBUTION} />
             <MapCenterReporter onChange={onCenterChange} />
             <FlyToFocus request={focusRequest} />
             <MapClickHandler onClick={onMapClick} />
